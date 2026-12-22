@@ -134,7 +134,7 @@
 
   /* ---------- Hologram ---------- */
   .holo {
-    position: fixed; right: -1.5rem; bottom: 0; z-index: 20;
+    position: fixed; right: -1.5rem; bottom: 3.2rem; z-index: 20;
     width: 400px; height: 480px; pointer-events: none;
   }
   .holo canvas {
@@ -147,13 +147,29 @@
   }
   .holo.off::before { display: none; }
   .holo.off canvas { visibility: hidden; }
+  .holo-bar { position: absolute; inset: auto 0 -2.6rem 0; display: flex; justify-content: center; gap: 0.5rem; }
   .holo button {
-    pointer-events: auto; position: absolute; right: 2.2rem; bottom: 0.5rem;
-    width: 30px; height: 30px; border-radius: 50%;
-    background: rgba(9, 7, 23, 0.7); color: var(--holo);
+    pointer-events: auto; height: 36px; min-width: 36px; border-radius: 18px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    background: rgba(9, 7, 23, 0.82); color: var(--holo);
     border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer;
-    font: 600 0.8rem/1 var(--body);
+    font: 600 0.85rem/1 var(--body); padding: 0 0.6rem;
   }
+  #songPlay { padding-inline: 1rem; color: #fff; border-color: var(--pink); background: rgba(120, 18, 80, 0.75); }
+  #songPlay i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
+  #songPlay.playing i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
+  .song {
+    position: fixed; right: 23rem; bottom: 1.2rem; z-index: 21; width: 320px; padding: 0.5rem;
+    background: rgba(21, 15, 51, 0.95); border: 1px solid rgba(255, 62, 165, 0.5); border-radius: 14px;
+  }
+  .song[hidden] { display: none; }
+  .song-frame { height: 200px; border-radius: 8px; overflow: hidden; background: #000; }
+  .song-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .song button {
+    position: absolute; right: -0.7rem; top: -0.9rem; width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    background: var(--night); color: var(--fog); border: 1px solid var(--line);
+  }
+  .song p { margin: 0.5rem; font-size: 0.85rem; }
   .holo button:hover { box-shadow: 0 0 16px rgba(77, 232, 255, 0.6); }
 
   .no-3d #robot, .no-3d .holo { display: none; }
@@ -169,14 +185,17 @@
     .hint { display: none; }
     .work li { grid-template-columns: 1fr; }
     .holo { width: 170px; height: 204px; right: -1.4rem; }
-    .holo button { right: 1.7rem; }
+    .holo-bar { inset-inline: auto 1.9rem; }
+    #songPlay { padding-inline: 0.7rem; }
+    #songPlay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .song { right: auto; left: 0.75rem; bottom: 0.9rem; width: 216px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .work li::before, .btn, .work h3 { transition: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="models/seed-san-dance.glb">
+<link rel="preload" as="fetch" crossorigin href="models/neon-dancer.glb">
 <script type="importmap">
 {
   "imports": {
@@ -251,12 +270,21 @@
 
 <footer><div>
   <p>© 2026 Ridgeframe Systems ХХК</p>
-  <p class="credit">Голограм дүр: <a href="https://github.com/vrm-c/vrm-specification/tree/master/samples/Seed-san">Seed-san</a>, © VirtualCast, Inc. (<a href="https://vrm.dev/licenses/1.0/">VRM Public License 1.0</a>, өөрчилсөн)</p>
+  <p class="credit">Дуу: wiv, «i love u.» (YouTube). Голограм дүрийг VRoid Studio-ийн CC0 загваруудаас бүтээв.</p>
 </div></footer>
 
 <div class="holo" id="holo">
   <canvas id="dancer" aria-hidden="true"></canvas>
+  <div class="holo-bar">
+  <button type="button" id="songPlay" aria-pressed="false"><i aria-hidden="true"></i><span>Дуутай бүжиглүүлэх</span></button>
   <button type="button" id="holoToggle" aria-pressed="true" aria-label="Голограмыг унтраах" title="Голограмыг унтраах">⏻</button>
+  </div>
+</div>
+
+<div class="song" id="songCard" hidden>
+  <button type="button" aria-label="Дууг хаах">✕</button>
+  <div class="song-frame"><div id="songFrame"></div></div>
+  <p hidden>Дуу ачаалагдсангүй. <a href="https://www.youtube.com/watch?v=RF-UMOqbKQg" target="_blank" rel="noopener">YouTube дээр сонсох</a></p>
 </div>
 
 <script type="module">
@@ -402,6 +430,55 @@ function initRobot() {
   };
 }
 
+/* ================= Song (official YouTube player) ================= */
+const song = (() => {
+  const VIDEO = 'RF-UMOqbKQg', BPM = 111.56;
+  // Seconds from the start of the video to the first beat. Try other values with ?beat=0.25
+  const FIRST_BEAT = Number(new URLSearchParams(location.search).get('beat') ?? 0.1) || 0;
+  const card = document.getElementById('songCard'), btn = document.getElementById('songPlay');
+  let player = null, playing = false, clock = 0, failed = false;
+  const label = () => {
+    btn.querySelector('span').textContent = playing ? 'Зогсоох' : 'Дуутай бүжиглүүлэх';
+    btn.setAttribute('aria-pressed', String(playing)); btn.classList.toggle('playing', playing);
+  };
+  const fail = () => { failed = true; playing = false; label(); card.querySelector('p').hidden = false; };
+  const api = () => new Promise((ok, no) => {
+    if (window.YT?.Player) return ok();
+    window.onYouTubeIframeAPIReady = ok;
+    const el = document.createElement('script'); el.src = 'https://www.youtube.com/iframe_api'; el.onerror = no; document.head.append(el);
+  });
+  btn.addEventListener('click', async () => {
+    if (failed) { card.hidden = false; return; }
+    if (player?.playVideo) {
+      if (playing) player.pauseVideo(); else { card.hidden = false; player.playVideo(); }
+      return;
+    }
+    if (player) return;
+    card.hidden = false; player = {};
+    try { await api(); } catch { fail(); return; }
+    player = new YT.Player('songFrame', {
+      host: 'https://www.youtube-nocookie.com', videoId: VIDEO, width: '100%', height: '100%',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: (e) => { if (!card.hidden) e.target.playVideo(); },
+        onStateChange: (e) => { playing = e.data === 1; if (playing) clock = player.getCurrentTime(); label(); },
+        onError: fail,
+      },
+    });
+  });
+  card.querySelector('button').addEventListener('click', () => { player?.pauseVideo?.(); card.hidden = true; });
+  return {
+    beat(dt) {
+      if (!playing) return null;
+      // The player reports its time in steps, so run our own clock and pull it towards the player
+      clock += dt;
+      const off = player.getCurrentTime() - clock;
+      clock += Math.abs(off) > 0.4 ? off : off * 0.04;
+      return (clock - FIRST_BEAT) * BPM / 60;
+    },
+  };
+})();
+
 /* ================= Hologram dancer ================= */
 function initDancer() {
   const wrap = document.getElementById('holo');
@@ -410,7 +487,7 @@ function initDancer() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 2 / 3, 0.1, 30);
-  camera.position.set(0, 1.3, 4.9); camera.lookAt(0, 1.14, 0);
+  camera.position.set(0, 1.25, 4.5); camera.lookAt(0, 1.07, 0);
 
   const uniforms = { uTime: { value: 0 }, uTop: { value: new THREE.Color(0x4de8ff) }, uLow: { value: new THREE.Color(0xff3ea5) } };
   const holoMat = new THREE.ShaderMaterial({
@@ -475,13 +552,14 @@ function initDancer() {
   };
   const aL = arm(1), aR = arm(-1), lL = leg(1), lR = leg(-1);
 
-  // Motion-captured dancer. The simple figure above is only shown if this fails to load.
+  // Skinned dancer with an original 32-beat routine. The simple figure above is only shown if this fails to load.
   root.visible = false;
-  let mixer = null, dancer = null, hipBone = null, shownAt = 0;
-  const reveal = { value: 0 }, hipPos = new THREE.Vector3();
+  let mixer = null, dancer = null, shownAt = 0;
+  const reveal = { value: 0 }, beat = { value: 0 }, blinkers = [];
   const skinVertex = /* glsl */`
     #include <common>
     #include <skinning_pars_vertex>
+    #include <morphtarget_pars_vertex>
     uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
     float rnd(float x){ return fract(sin(x * 91.7) * 43758.5453); }
     void main(){
@@ -490,6 +568,7 @@ function initDancer() {
       #include <skinnormal_vertex>
       #include <defaultnormal_vertex>
       #include <begin_vertex>
+      #include <morphtarget_vertex>
       #include <skinning_vertex>
       vec4 wp = modelMatrix * vec4(transformed, 1.0);
       float band = floor(wp.y * 14.0);
@@ -501,38 +580,47 @@ function initDancer() {
       gl_Position = projectionMatrix * mv;
     }`;
   const skinFragment = /* glsl */`
-    uniform float uTime; uniform float uReveal; uniform vec3 uTop; uniform vec3 uLow; uniform sampler2D uMap;
+    uniform float uTime; uniform float uReveal; uniform vec3 uTop; uniform vec3 uLow; uniform sampler2D uMap; uniform float uKind; uniform float uBeat;
     varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
     void main(){
       if (vW.y > uReveal * 2.1) discard;
-      vec3 tex = texture2D(uMap, vUv2).rgb;
+      vec4 texel = texture2D(uMap, vUv2);
+      if (texel.a < 0.45) discard;
+      vec3 tex = texel.rgb;
       float lum = dot(tex, vec3(0.3, 0.59, 0.11));
       float facing = abs(dot(normalize(vN), normalize(vV)));
       float rim = pow(1.0 - facing, 2.2);
       float scan = 0.82 + 0.18 * sin(vW.y * 190.0 - uTime * 9.0);
       float sweep = smoothstep(0.1, 0.0, abs(fract(vW.y * 0.45 - uTime * 0.22) - 0.5));
       float grain = 0.86 + 0.14 * hash(floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0));
-      vec3 col = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
-      col = mix(col, vec3(0.92, 0.98, 1.0), clamp(smoothstep(0.55, 1.0, lum) * 0.3 + rim * 0.35, 0.0, 0.7));
-      float light = (0.07 + smoothstep(0.02, 0.85, lum) * 0.6 + rim * 0.6 + sweep * 0.14) * scan * grain;
+      vec3 holo = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
+      vec3 col = mix(holo * (0.1 + lum * 0.6), tex * tex * 0.8, 0.6);                      // skin, eyes
+      if (uKind > 1.5) {                                                           // outfit: glowing trims
+        col = mix(holo * (0.18 + lum), tex * 1.5, 0.7) + uTop * smoothstep(0.35, 0.8, lum) * (0.25 + uBeat * 0.5);
+      } else if (uKind > 0.5) {                                                    // hair: violet to hot pink
+        vec3 tip = vec3(1.0, 0.05, 0.48), crown = vec3(0.3, 0.1, 1.0);
+        col = mix(tip, crown, smoothstep(0.95, 1.55, vW.y)) * (0.12 + lum * lum * 1.0 + uBeat * 0.2);
+      }
+      vec3 light3 = (col + holo * (rim * (uKind > 0.5 && uKind < 1.5 ? 0.2 : 0.5) + sweep * 0.08)) * scan * grain;
+      light3 *= mix(0.55, 1.0, smoothstep(0.0, 0.4, vW.y)) * (0.95 + 0.05 * sin(uTime * 31.0));
       float edge = smoothstep(0.08, 0.0, uReveal * 2.1 - vW.y) * step(uReveal, 0.99);
-      light *= mix(0.45, 1.0, smoothstep(0.05, 0.5, vW.y)) * (0.94 + 0.06 * sin(uTime * 31.0));
-      gl_FragColor = vec4(col * light * 1.25 + uTop * edge, 1.0);
+      gl_FragColor = vec4(light3 + uTop * edge, 1.0);
       gl_FragColor.a = clamp(max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b), 0.0, 1.0);
       #include <colorspace_fragment>
     }`;
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/seed-san-dance.glb', (gltf) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/neon-dancer.glb', (gltf) => {
     dancer = gltf.scene;
     const skinned = [];
     const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
-    dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); if (!hipBone && o.isBone && /hips/i.test(o.name)) hipBone = o; });
+    dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
     for (const mesh of skinned) {
       mesh.material = new THREE.ShaderMaterial({
-        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain } },
+        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain }, uBeat: beat, uKind: { value: /HAIR/.test(mesh.material.name) ? 1 : /CLOTH/.test(mesh.material.name) ? 2 : 0 } },
         vertexShader: skinVertex, fragmentShader: skinFragment, transparent: true, premultipliedAlpha: true,
       });
       mesh.frustumCulled = false;
+      if (mesh.morphTargetInfluences) blinkers.push(mesh);
     }
     const box = new THREE.Box3().setFromObject(dancer);
     dancer.scale.multiplyScalar(1.72 / (box.max.y - box.min.y));
@@ -588,6 +676,7 @@ function initDancer() {
     (b, s, c, f) => ({ lo: 1.45 + 0.22 * Math.sin(b * PI * 2), ro: 1.45 + 0.22 * Math.sin(b * PI * 2 + 1.6), lf: 0, rf: 0, le: 0.55 * Math.abs(s), re: 0.55 * Math.abs(c), yaw: f < 0.85 ? PI * 4 * smooth(f / 0.85) : 0, sway: 0.05 }),
   ];
 
+  let danceBeat = 0;
   let on = true;
   const btn = document.getElementById('holoToggle');
   btn.addEventListener('click', () => {
@@ -603,11 +692,15 @@ function initDancer() {
     if (mixer) {
       if (!shownAt) shownAt = t;
       reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.6));
-      if (!reduce) mixer.update(dt);
-      if (hipBone) {
-        // Keep the dance over the projector: cancel most of the travel in the clip
-        dancer.updateMatrixWorld(true); hipBone.getWorldPosition(hipPos);
-        dancer.position.x -= hipPos.x * 0.12; dancer.position.z -= hipPos.z * 0.12;
+      // The clip is 32 beats long, one second per beat, so song position maps straight onto it
+      const songBeat = song.beat(dt);
+      if (songBeat !== null) danceBeat = songBeat; else danceBeat += dt * 0.95;
+      if (!reduce) {
+        mixer.setTime(((danceBeat % 32) + 32) % 32);
+        beat.value = songBeat === null ? 0 : Math.pow(1 - (((danceBeat % 1) + 1) % 1), 3);
+        ring.scale.setScalar(1 + beat.value * 0.12);
+        const wink = Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.09);
+        for (const m of blinkers) m.morphTargetInfluences[0] = wink;
       }
       renderer.render(scene, camera);
       return;
