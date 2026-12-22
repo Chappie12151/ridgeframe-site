@@ -130,14 +130,16 @@
   footer { border-top: 1px solid var(--line); }
   footer div { width: var(--wrap); margin-inline: auto; padding-block: 2rem 7rem; color: var(--fog-dim); font-size: 0.9rem; }
 
+  footer .credit { margin-top: 0.4rem; font-size: 0.8rem; max-width: calc(100% - 8rem); }
+
   /* ---------- Hologram ---------- */
   .holo {
-    position: fixed; right: 0.5rem; bottom: 0; z-index: 20;
-    width: 310px; height: 465px; pointer-events: none;
+    position: fixed; right: -1.5rem; bottom: 0; z-index: 20;
+    width: 400px; height: 480px; pointer-events: none;
   }
   .holo canvas {
     width: 100%; height: 100%; display: block;
-    filter: drop-shadow(0 0 8px rgba(77, 232, 255, 0.6)) drop-shadow(0 0 30px rgba(255, 62, 165, 0.35));
+    filter: drop-shadow(0 0 6px rgba(77, 232, 255, 0.45)) drop-shadow(0 0 26px rgba(255, 62, 165, 0.3));
   }
   .holo::before {
     content: ""; position: absolute; inset: 0; z-index: -1;
@@ -146,7 +148,7 @@
   .holo.off::before { display: none; }
   .holo.off canvas { visibility: hidden; }
   .holo button {
-    pointer-events: auto; position: absolute; right: 0.4rem; bottom: 0.5rem;
+    pointer-events: auto; position: absolute; right: 2.2rem; bottom: 0.5rem;
     width: 30px; height: 30px; border-radius: 50%;
     background: rgba(9, 7, 23, 0.7); color: var(--holo);
     border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer;
@@ -166,14 +168,15 @@
     .hero p { font-size: 1.05rem; max-width: calc(100% - 6.5rem); }
     .hint { display: none; }
     .work li { grid-template-columns: 1fr; }
-    .holo { width: 130px; height: 195px; right: 0; }
+    .holo { width: 170px; height: 204px; right: -1.4rem; }
+    .holo button { right: 1.7rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .work li::before, .btn, .work h3 { transition: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb">
+<link rel="preload" as="fetch" crossorigin href="models/seed-san-dance.glb">
 <script type="importmap">
 {
   "imports": {
@@ -246,7 +249,10 @@
   </section>
 </main>
 
-<footer><div>© 2026 Ridgeframe Systems ХХК</div></footer>
+<footer><div>
+  <p>© 2026 Ridgeframe Systems ХХК</p>
+  <p class="credit">Голограм дүр: <a href="https://github.com/vrm-c/vrm-specification/tree/master/samples/Seed-san">Seed-san</a>, © VirtualCast, Inc. (<a href="https://vrm.dev/licenses/1.0/">VRM Public License 1.0</a>, өөрчилсөн)</p>
+</div></footer>
 
 <div class="holo" id="holo">
   <canvas id="dancer" aria-hidden="true"></canvas>
@@ -258,6 +264,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -403,7 +410,7 @@ function initDancer() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 2 / 3, 0.1, 30);
-  camera.position.set(0, 1.3, 4.7); camera.lookAt(0, 1.12, 0);
+  camera.position.set(0, 1.3, 4.9); camera.lookAt(0, 1.14, 0);
 
   const uniforms = { uTime: { value: 0 }, uTop: { value: new THREE.Color(0x4de8ff) }, uLow: { value: new THREE.Color(0xff3ea5) } };
   const holoMat = new THREE.ShaderMaterial({
@@ -507,21 +514,22 @@ function initDancer() {
       float sweep = smoothstep(0.1, 0.0, abs(fract(vW.y * 0.45 - uTime * 0.22) - 0.5));
       float grain = 0.86 + 0.14 * hash(floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0));
       vec3 col = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
-      col = mix(col, vec3(0.92, 0.98, 1.0), clamp(lum * 0.3 + rim * 0.4, 0.0, 0.8));
-      float light = (0.24 + lum * 0.6 + rim * 0.95 + sweep * 0.3) * scan * grain;
+      col = mix(col, vec3(0.92, 0.98, 1.0), clamp(smoothstep(0.55, 1.0, lum) * 0.3 + rim * 0.35, 0.0, 0.7));
+      float light = (0.07 + smoothstep(0.02, 0.85, lum) * 0.6 + rim * 0.6 + sweep * 0.14) * scan * grain;
       float edge = smoothstep(0.08, 0.0, uReveal * 2.1 - vW.y) * step(uReveal, 0.99);
       light *= mix(0.45, 1.0, smoothstep(0.05, 0.5, vW.y)) * (0.94 + 0.06 * sin(uTime * 31.0));
       gl_FragColor = vec4(col * light * 1.25 + uTop * edge, 1.0);
       gl_FragColor.a = clamp(max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b), 0.0, 1.0);
       #include <colorspace_fragment>
     }`;
-  new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb', (gltf) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/seed-san-dance.glb', (gltf) => {
     dancer = gltf.scene;
     const skinned = [];
+    const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
     dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); if (!hipBone && o.isBone && /hips/i.test(o.name)) hipBone = o; });
     for (const mesh of skinned) {
       mesh.material = new THREE.ShaderMaterial({
-        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map } },
+        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain } },
         vertexShader: skinVertex, fragmentShader: skinFragment, transparent: true, premultipliedAlpha: true,
       });
       mesh.frustumCulled = false;
