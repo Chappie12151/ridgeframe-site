@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ridgeframe Systems — AI хөгжүүлэлт, IT шийдэл</title>
-<meta name="description" content="Ridgeframe Systems ХХК — AI хөгжүүлэлт, IT шийдэл, онлайн худалдааны платформ бүтээдэг баг.">
+<meta name="description" content="Ridgeframe Systems ХХК — төслийн санаа, төлөвлөлтийг AI хөгжүүлэлт, IT шийдлээр бодит ажил болгодог баг.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -271,7 +271,7 @@
   <div class="song-frame"><div id="songFrame"></div></div>
   <p hidden>Дуу ачаалагдсангүй. <a href="https://www.youtube.com/watch?v=HZK38maunm0" target="_blank" rel="noopener">YouTube дээр сонсох</a></p>
 </div>
-    <p>Ridgeframe Systems бол AI хөгжүүлэлт, IT шийдэл, онлайн худалдааны платформ бүтээдэг баг.</p>
+    <p>Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
     <div class="actions">
       <a class="btn primary" href="#work">Чиглэлүүдийг үзэх</a>
       <a class="btn ghost" href="#contact">Холбогдох</a>
@@ -584,8 +584,8 @@ function initDancer() {
     renderer.setSize(w, h, false); camera.aspect = w / h;
     // Headline, Yui, board from left to right. Phones: Yui and the board share the stage above the headline.
     const narrow = innerWidth <= 760, centre = narrow ? 0.34 : 0.64, room = w * (narrow ? 0.66 : 0.38);
-    const dist = Math.max(5.3, 1.75 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (room / h)));
-    camera.position.set(0, 1.05, dist); camera.lookAt(0, narrow ? 0.93 : 0.88, 0);
+    const dist = (narrow ? 1.12 : 1.27) * Math.max(5.3, 1.75 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (room / h)));
+    camera.position.set(0, 1.05, dist); camera.lookAt(0, narrow ? 0.93 : 0.97, 0);
     camera.setViewOffset(w, h, -w * (centre - 0.5), 0, w, h);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const pr = renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
