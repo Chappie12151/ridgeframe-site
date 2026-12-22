@@ -150,11 +150,20 @@
   .holo-bar button[aria-pressed="true"] { color: #fff; border-color: var(--pink); background: rgba(120, 18, 80, 0.75); }
   .holo-bar i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
   .holo-bar #pause i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
+  .holo-bar { flex-wrap: wrap-reverse; justify-content: center; width: 172px; }
+  .volume { display: flex; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; height: 44px; }
+  .volume svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .volume span, .volume .cross, #sound.off .waves, #sound.off + input { display: none; }
+  #sound.off span, #sound.off .cross { display: inline; }
+  #sound.off { color: #fff; border-color: var(--holo); animation: sound-hint 1.6s ease-in-out infinite; }
+  @keyframes sound-hint { 50% { box-shadow: 0 0 20px rgba(77, 232, 255, 0.75); } }
+  .volume input { width: 112px; height: 44px; margin: 0; accent-color: var(--holo); cursor: pointer; }
   .holo button:hover { box-shadow: 0 0 16px rgba(77, 232, 255, 0.6); }
 
   /* YouTube asks for a visible player of at least 200 by 200 */
   .song { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; width: 202px; background: #000; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .song[hidden] { display: none; }
+  .song:not(.on) { visibility: hidden; opacity: 0; }
+  .song { transition: opacity 0.6s; }
   .song-frame, .song iframe { display: block; width: 200px; height: 200px; border: 0; }
   .song p { margin: 0.6rem; font-size: 0.85rem; }
 
@@ -172,13 +181,14 @@
     .work li { grid-template-columns: 1fr; }
     .holo { inset: 0 0 auto 0; height: 64svh; }
     .holo-bar { right: 50%; bottom: 0.6rem; }
-    .song { position: absolute; top: calc(64svh + 0.25rem); right: auto; bottom: auto; left: calc(50% - 101px); }
-    body:has(.song:not([hidden])) .hero-copy { padding-top: calc(64svh + 220px); }
+    .holo-bar { flex-wrap: nowrap; width: max-content; }
+    .volume { width: auto; } .volume input { width: 84px; }
+    .song, .song:not(.on) { position: static; visibility: visible; opacity: 1; margin-block: 1rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .work li::before, .btn, .work h3 { transition: none; }
-    .brand path { animation: none; }
+    .brand path, #sound.off { animation: none; }
   }
 </style>
 <link rel="preload" as="fetch" crossorigin href="models/yui.glb">
@@ -213,11 +223,19 @@
     <div class="holo-bar">
       <button type="button" id="play" aria-pressed="false"><i aria-hidden="true"></i>Play</button>
       <button type="button" id="pause" aria-pressed="true"><i aria-hidden="true"></i>Pause</button>
+      <div class="volume">
+        <button type="button" id="sound" aria-label="Дууг хаах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="cross" d="M17 9.5l5 5M22 9.5l-5 5"/></svg><span>Дууг нээх</span></button>
+        <input type="range" id="volume" min="0" max="100" value="50" aria-label="Дууны чанга">
+      </div>
     </div>
   </div>
 
   <div class="hero-copy">
     <h1>Санааг ажилладаг систем болгоно</h1>
+<div class="song" id="songCard">
+  <div class="song-frame"><div id="songFrame"></div></div>
+  <p hidden>Дуу ачаалагдсангүй. <a href="https://www.youtube.com/watch?v=HZK38maunm0" target="_blank" rel="noopener">YouTube дээр сонсох</a></p>
+</div>
     <p>Ridgeframe Systems бол AI хөгжүүлэлт, IT шийдэл, онлайн худалдааны платформ бүтээдэг баг.</p>
     <div class="actions">
       <a class="btn primary" href="#work">Чиглэлүүдийг үзэх</a>
@@ -269,11 +287,6 @@
   <p class="credit">Yui дүр: Ridgeframe Systems. Дуу: wiv, «i love u.» (Kurate Music, YouTube). Бүжгийн хөдөлгөөн: <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
 </div></footer>
 
-<div class="song" id="songCard" hidden>
-  <div class="song-frame"><div id="songFrame"></div></div>
-  <p hidden>Дуу ачаалагдсангүй. <a href="https://www.youtube.com/watch?v=HZK38maunm0" target="_blank" rel="noopener">YouTube дээр сонсох</a></p>
-</div>
-
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -289,41 +302,85 @@ addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 
 /* ================= Song (official YouTube player) ================= */
 const BEATS = 64;                              // length of the dance clip
 const song = (() => {
-  const VIDEO = 'HZK38maunm0', BPM = 111.56;
+  const VIDEO = 'HZK38maunm0', BPM = 111.56, AUTO_START = 5;      // seconds a visitor gets to read the headline first
   // Seconds from the start of the video to the first beat. Try other values with ?beat=0.25
   const FIRST_BEAT = Number(new URLSearchParams(location.search).get('beat') ?? 0.1) || 0;
-  const play = document.getElementById('play'), pause = document.getElementById('pause'), card = document.getElementById('songCard');
-  let player = null, wanted = false, running = false, failed = false, danced = 23;   // beat 23 is a calm standing pose
-  const show = () => { play.setAttribute('aria-pressed', String(wanted)); pause.setAttribute('aria-pressed', String(!wanted)); };
-  const fail = () => { failed = true; wanted = running = false; show(); card.querySelector('p').hidden = false; };
+  const $ = (id) => document.getElementById(id), play = $('play'), pause = $('pause'), card = $('songCard'), sound = $('sound'), volume = $('volume');
+  let player = null, wanted = false, running = false, failed = false, touched = false, muted = false;
+  let danced = 23;                             // beat 23 is a calm standing pose
+  const show = () => {
+    play.setAttribute('aria-pressed', String(wanted)); pause.setAttribute('aria-pressed', String(!wanted));
+    sound.classList.toggle('off', muted); sound.setAttribute('aria-label', muted ? 'Дууг нээх' : 'Дууг хаах');
+  };
+  const fail = () => { failed = true; wanted = running = false; show(); card.classList.add('on'); card.querySelector('p').hidden = false; };
+  const setMuted = (m) => { muted = m; if (m) player?.mute?.(); else { player?.unMute?.(); player?.setVolume?.(Number(volume.value)); } show(); };
+
   const api = () => new Promise((ok, no) => {
     if (window.YT?.Player) return ok();
     window.onYouTubeIframeAPIReady = ok;
     const el = document.createElement('script'); el.src = 'https://www.youtube.com/iframe_api'; el.onerror = no; document.head.append(el);
   });
-  play.addEventListener('click', async () => {
-    card.hidden = false;
-    if (failed || wanted) return;
-    wanted = true; show();
-    if (player) { player.playVideo?.(); return; }
-    player = {};
-    try { await api(); } catch { fail(); return; }
-    player = new YT.Player('songFrame', {
+  const ready = api().then(() => new Promise((ok) => {
+    const p = new YT.Player('songFrame', {
       host: 'https://www.youtube-nocookie.com', videoId: VIDEO, width: '100%', height: '100%',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      playerVars: { playsinline: 1, rel: 0 },
       events: {
-        onReady: (e) => { if (wanted) e.target.playVideo(); },
-        onStateChange: ({ data, target }) => {
-          if (data === 0) { target.seekTo(0); target.playVideo(); return; }     // song over: again, and she keeps dancing
-          if (data === 1) { running = wanted = true; if (!player.getCurrentTime) player = target; }
-          if (data === 2) running = wanted = false;                             // paused here or in the player itself
+        onReady: () => { player = p; ok(); },
+        onStateChange: ({ data }) => {
+          if (data === 0) { p.seekTo(0); p.playVideo(); return; }               // song over: again, and she keeps dancing
+          if (data === 1) { running = wanted = true; card.classList.add('on'); }
+          if (data === 2) { running = wanted = false; touched = true; }         // paused here or in the player itself
           show();
         },
         onError: fail,
       },
     });
+  })).catch(fail);
+
+  const start = async () => {
+    if (wanted && running) return;
+    card.classList.add('on'); if (failed) return;
+    wanted = true; show(); await ready;
+    if (wanted && !failed) { setMuted(muted); player.playVideo(); }
+  };
+  play.addEventListener('click', () => { touched = true; muted = false; start(); if (running) setMuted(false); });
+  pause.addEventListener('click', () => { touched = true; wanted = running = false; show(); player?.pauseVideo?.(); });
+
+  try { volume.value = localStorage.getItem('volume') ?? 50; } catch { /* storage can be switched off */ }
+  volume.addEventListener('input', () => {
+    setMuted(volume.value === '0'); try { localStorage.setItem('volume', volume.value); } catch { /* same */ }
   });
-  pause.addEventListener('click', () => { wanted = running = false; show(); player?.pauseVideo?.(); });
+  sound.addEventListener('click', () => { if (muted && volume.value === '0') volume.value = 50; setMuted(!muted); });
+
+  // She starts on her own once the headline has been read. Browsers keep a page silent until the visitor
+  // clicks, taps or presses a key, so before that the song starts muted and the first such action turns it on.
+  const mayPlaySound = () => {
+    if (navigator.userActivation?.hasBeenActive) return true;
+    try { const c = new AudioContext(), ok = c.state === 'running'; c.close(); return ok; } catch { return false; }
+  };
+  const autoStart = () => {
+    if (touched || wanted || document.hidden) return;
+    muted = !mayPlaySound();
+    if (muted) {
+      const kinds = ['click', 'keydown', 'touchend'];
+      const on = (e) => {
+        if (e.type === 'keydown' && ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
+        kinds.forEach((k) => removeEventListener(k, on, true));
+        if (muted && !e.target.closest?.('#sound')) setMuted(false);
+      };
+      kinds.forEach((k) => addEventListener(k, on, { capture: true }));
+    }
+    start();
+  };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // YouTube only allows a player to start by itself while at least half of it is on screen
+    let waited = false, seen = false; const go = () => { if (waited && seen) autoStart(); };
+    setTimeout(() => { waited = true; go(); }, AUTO_START * 1000);
+    new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= 0.5; go(); }, { threshold: [0, 0.5, 1] }).observe(card);
+    document.addEventListener('visibilitychange', go);
+  }
+  show();
+
   return {
     get playing() { return running; },
     // Beats danced so far. This only ever moves forward: the song sets the pulse, so a replay or a skip never makes her jump.
