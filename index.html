@@ -208,6 +208,61 @@
   .choices b { display: block; font: 600 1rem/1.25 var(--display); }
   .choices small { display: block; margin-top: 0.3rem; font: 400 0.9rem/1.35 var(--body); color: #c4d9f5; }
   .choices .soon { border-color: var(--pink); } .choices .soon small { color: #ffb3da; }
+  /* ---------- Sending a project ---------- */
+  html { scrollbar-gutter: stable; } html.held { overflow: hidden; }
+  .choices #sendProject { --edge: #ffc46b; border: 2px solid var(--edge); box-shadow: 0 0 26px rgba(255, 180, 80, 0.5), inset 0 0 24px rgba(255, 190, 110, 0.2); }
+  .choices #sendProject b { color: #ffe2b0; } .choices #sendProject:hover, .choices #sendProject:focus-visible { box-shadow: 0 0 40px rgba(255, 180, 80, 0.8), inset 0 0 26px rgba(255, 200, 130, 0.35); }
+  .choices.open #sendProject { animation-name: plate-in; }
+  .choices.picked button { pointer-events: none; } .choices.picked { z-index: 5; } .choices.picked li:first-child { z-index: 2; } .choices.picked #sendProject { position: relative; z-index: 2; }
+  .choices button { transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s, opacity 0.7s, filter 0.7s; }
+  .choices.gone button { opacity: 0; filter: brightness(2.6) blur(5px); }
+  .choices.gone #sendProject { transition-delay: 0.45s; }
+  .choices #sendProject.hit { animation: hit 0.55s ease-out; }
+  @keyframes hit { 0% { filter: none; } 18% { filter: brightness(2.4); box-shadow: 0 0 0 0 rgba(255, 210, 140, 0.9), 0 0 60px rgba(255, 200, 120, 1); } 100% { filter: none; box-shadow: 0 0 0 24px rgba(255, 210, 140, 0), 0 0 26px rgba(255, 180, 80, 0.5); } }
+
+  .send {
+    position: absolute; z-index: 5; left: 50%; top: 24%; width: min(350px, 100% - 1.6rem); padding: 0.85rem 0.9rem 0.8rem; display: grid; gap: 0.55rem; color: var(--fog);
+    border: 1px solid rgba(255, 210, 140, 0.75); border-radius: 18px 5px 18px 5px; visibility: hidden; opacity: 0; transform: translateX(-50%) translateY(40%) scale(0.3); transform-origin: 50% 100%;
+    background: repeating-linear-gradient(0deg, rgba(77, 232, 255, 0.06) 0 1px, transparent 1px 4px), linear-gradient(170deg, rgba(20, 50, 100, 0.86), rgba(34, 20, 92, 0.9));
+    box-shadow: 0 0 34px rgba(255, 190, 110, 0.35), inset 0 0 26px rgba(120, 220, 255, 0.18);
+    transition: opacity 0.45s, transform 0.6s cubic-bezier(.3,.9,.3,1), visibility 0s 0.6s;
+  }
+  .send.open { visibility: visible; opacity: 1; transform: translateX(-50%); transition-delay: 0s; }
+  .send label { display: grid; gap: 0.2rem; font-size: 0.85rem; color: #c4d9f5; }
+  .send .pick { position: relative; min-height: 48px; padding: 0.5rem 0.9rem; border: 1.5px dashed rgba(150, 236, 255, 0.75); border-radius: 10px; display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-size: 1rem; color: #fff; }
+  .send .pick:hover, .send .pick:focus-within { background: rgba(77, 232, 255, 0.12); border-color: #fff; } .send.has .pick { border-style: solid; border-color: #ffc46b; }
+  .send .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .send .pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .send .pick svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #8fefff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .send input[type="email"] { width: 100%; height: 44px; padding: 0 0.8rem; font: 400 1rem var(--body); color: #fff; background: rgba(9, 7, 23, 0.6); border: 1px solid rgba(150, 236, 255, 0.55); border-radius: 10px; }
+  .send input::placeholder { color: #a9b6dd; } .send input[type="email"]:focus { outline: 2px solid var(--holo); outline-offset: 1px; }
+  .hero .send p { margin: 0; max-width: none; font-size: 0.82rem; line-height: 1.35; color: #c9d3f3; } .hero .send p.bad { color: #ffb3c9; }
+  .send .row { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
+  .send button, .again { min-height: 44px; padding: 0 1.1rem; border-radius: 10px; cursor: pointer; font: 600 1rem var(--body); color: var(--fog); background: rgba(9, 7, 23, 0.55); border: 1px solid rgba(150, 236, 255, 0.45); }
+  .send button[type="submit"] { color: #241300; background: #ffc46b; border-color: #ffc46b; } .send button[type="submit"]:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.75); } .send button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .again { position: absolute; z-index: 5; left: 50%; bottom: 7.4rem; transform: translateX(-50%); min-width: 9rem; background: rgba(20, 40, 90, 0.88); border-color: #ffc46b; visibility: hidden; opacity: 0; transition: opacity 0.4s; }
+  .again.open { visibility: visible; opacity: 1; } .again:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.6); }
+
+  /* ---------- The logo slips for a moment every ten seconds, like a weak hologram ---------- */
+  .brand { position: relative; animation: slip 10s linear infinite; }
+  .brand .ghost { position: absolute; inset: 0; display: inline-flex; align-items: center; gap: inherit; opacity: 0; pointer-events: none; mix-blend-mode: screen; animation: ghost-a 10s linear infinite; filter: drop-shadow(0 0 3px #4de8ff) hue-rotate(150deg) saturate(2); }
+  .brand .ghost + .ghost { animation-name: ghost-b; filter: drop-shadow(0 0 3px #ff3ea5) hue-rotate(-60deg) saturate(2); }
+  .brand .ghost svg:first-child { width: 2.7rem; height: 2.7rem; margin-block: -0.4rem; flex: none; overflow: visible; } .brand .ghost svg:first-child path { fill: none; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes slip { 0%, 91% { transform: none; opacity: 1; } 92.2% { opacity: 0.75; transform: skewX(-3deg); } 93.2% { opacity: 1; transform: translateX(2px) skewX(5deg); } 94.4% { opacity: 0.55; transform: translateX(-2px); } 95.6% { opacity: 0.95; transform: skewX(-2deg); } 98%, 100% { transform: none; opacity: 1; } }
+  @keyframes ghost-a { 0%, 91% { opacity: 0; transform: none; clip-path: inset(0); } 92.2% { opacity: 0.9; transform: translateX(-7px); clip-path: inset(8% 0 58% 0); } 93.6% { opacity: 0.8; transform: translateX(6px); clip-path: inset(52% 0 12% 0); } 95% { opacity: 0.7; transform: translateX(-4px); clip-path: inset(28% 0 40% 0); } 97.6%, 100% { opacity: 0; transform: none; clip-path: inset(0); } }
+  @keyframes ghost-b { 0%, 91% { opacity: 0; transform: none; clip-path: inset(0); } 92.2% { opacity: 0.8; transform: translateX(8px); clip-path: inset(50% 0 10% 0); } 93.6% { opacity: 0.9; transform: translateX(-6px); clip-path: inset(6% 0 60% 0); } 95% { opacity: 0.7; transform: translateX(5px); clip-path: inset(60% 0 4% 0); } 97.6%, 100% { opacity: 0; transform: none; clip-path: inset(0); } }
+
+  @media (max-width: 760px) {
+    .send { left: 50%; top: calc(max(54svh, 330px) - 0.6rem); padding: 0.75rem 0.8rem; gap: 0.5rem; }
+    .brand .ghost svg:first-child { width: 2.3rem; height: 2.3rem; }
+    .song { transition: opacity 0.4s, visibility 0.4s; } .hero[data-act="ask"] .song, .hero[data-act="read"] .song { opacity: 0; visibility: hidden; }
+    .hero[data-act="ask"] .say { top: auto; bottom: 0.7rem; } .hero[data-act="ask"] .say .en { font-size: 0.92rem; } .hero[data-act="ask"] .say .mn { font-size: 0.86rem; line-height: 1.35; }
+    .hero[data-act="read"] .say { top: calc(max(54svh, 330px) + 1rem); } .again { bottom: 5.5rem; }
+  }
+  @media (max-width: 760px) and (max-height: 660px) { .send { top: calc(max(54svh, 330px) - 1.2rem); gap: 0.4rem; padding: 0.6rem 0.7rem; } .hero[data-act="ask"] .say { bottom: 0.4rem; gap: 0.15rem; } }
+  @media (min-width: 1001px) and (max-width: 1180px) { .say { bottom: 7rem; } .again { bottom: 11.5rem; } }
+  @media (min-width: 761px) and (max-width: 1000px) { .again { bottom: 11.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .brand, .brand .ghost, .choices #sendProject.hit { animation: none; } .send, .choices button { transition: none; } }
+
   @media (min-width: 761px) and (max-width: 1000px) { .say { bottom: 7rem; } .hero h1, .hero .hero-copy > p { max-width: 23rem; } }
   @media (max-width: 760px) and (max-height: 660px) { .hero .choices { gap: 0.4rem 0.55rem; } .hero .choices li button { min-height: 44px !important; padding-block: 0.2rem; } }
 
@@ -244,7 +299,7 @@
     .brand > svg:first-child path, .board, .hint::after, .hero.lit .melts, .hero.back .melts, .choices.open button { animation: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="models/yui.glb?v=2">
+<link rel="preload" as="fetch" crossorigin href="models/yui.glb?v=3">
 <script type="importmap">
 {
   "imports": {
@@ -286,15 +341,23 @@
   <p class="hint melts" id="hint">Доош гүйлгээрэй</p>
 
   <ul class="choices" id="choices" aria-label="Та юу хайж байна вэ?">
-    <li><button type="button"><b>AI хөгжүүлэлт</b><small>Ухаалаг туслах, автоматжуулалт</small></button></li>
-    <li><button type="button"><b>Төслийн баг</b><small>Санааг төсөл болгож хэрэгжүүлнэ</small></button></li>
-    <li><button type="button"><b>Төсөл бичүүлэх</b><small>Төслөө хүнээр бичүүлье</small></button></li>
-    <li><button type="button"><b>Тест хийлгэх</b><small>Хүмүүсээр туршуулж, шалгуулъя</small></button></li>
-    <li><button type="button"><b>Файл оруулах</b><small>Бичсэн төсөл, тестээ өгье</small></button></li>
-    <li><button type="button"><b>Вэб, апп, систем</b><small>IT шийдэл захиалъя</small></button></li>
-    <li><button type="button"><b>Багт нэгдэх</b><small>Хамт ажиллая</small></button></li>
-    <li><button type="button"><b>Холбогдох</b><small>Шууд ярилцъя</small></button></li>
+    <li><button type="button" id="sendProject"><b>Төсөл илгээх</b><small>Төслийн материалаа илгээж, хариу авах</small></button></li>
+    <li><button type="button"><b>AI хөгжүүлэлт</b><small>Бизнесийн үйл ажиллагааг хиймэл оюунаар автоматжуулах</small></button></li>
+    <li><button type="button"><b>Төслийн баг</b><small>Төлөвлөлтөөс хэрэгжүүлэлт хүртэлх удирдлага</small></button></li>
+    <li><button type="button"><b>Төсөл бичүүлэх</b><small>Судалгаа, тооцоо, төслийн баримт бичиг</small></button></li>
+    <li><button type="button"><b>Тест хийлгэх</b><small>Хэрэглэгчийн туршилт, чанарын үнэлгээ</small></button></li>
+    <li><button type="button"><b>Вэб, апп, систем</b><small>Байгууллагын хэрэгцээнд нийцсэн IT шийдэл</small></button></li>
+    <li><button type="button"><b>Багт нэгдэх</b><small>Мэргэжилтэн, гүйцэтгэгчийн хамтын ажиллагаа</small></button></li>
+    <li><button type="button"><b>Холбогдох</b><small>Хөрөнгө оруулалт, түншлэлийн асуудал</small></button></li>
   </ul>
+
+  <form class="send" id="sendForm" novalidate aria-label="Төсөл илгээх">
+    <div class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span id="sendPicked">Файлаа сонгох</span><input type="file" id="sendFile" aria-label="Төслийн файл" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"></div>
+    <input type="email" id="sendMail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл хаяг" autocomplete="email" inputmode="email">
+    <p id="sendNote" role="status"></p>
+    <div class="row"><button type="button" id="sendBack">Буцах</button><button type="submit" id="sendDone">Болсон</button></div>
+  </form>
+  <button type="button" class="again" id="again">Буцах</button>
 
   <div class="say" id="say" aria-live="polite">
     <p class="en" lang="en"><span></span></p>
@@ -356,10 +419,13 @@ for (const kind of ['pointermove', 'pointerdown']) addEventListener(kind, (e) =>
   pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.px = e.clientX; pointer.py = e.clientY; pointer.at = performance.now(); pointer.touch = e.pointerType === 'touch';
 }, { passive: true });
 
+// Two loose copies of the logo for its hologram slip
+{ const brand = document.querySelector('.brand'), parts = [...brand.children]; for (let i = 0; i < 2; i++) { const g = document.createElement('span'); g.className = 'ghost'; g.setAttribute('aria-hidden', 'true'); g.append(...parts.map((p) => { const c = p.cloneNode(true); c.removeAttribute('role'); c.removeAttribute('aria-label'); return c; })); brand.append(g); } }
+
 /* ================= Song (the artist's SoundCloud player) ================= */
 const BEATS = 64;                              // length of the dance clip
 const song = (() => {
-  const BPM = 111.56, AUTO_START = 3;          // seconds a visitor gets to read the headline first
+  const BPM = 111.56, AUTO_START = 2;          // seconds a visitor gets to read the headline first
   // Seconds from the start of the song to the first beat. Try other values with ?beat=0.25
   const FIRST_BEAT = Number(new URLSearchParams(location.search).get('beat') ?? 0.1) || 0;
   const $ = (id) => document.getElementById(id), toggle = $('toggle'), volume = $('volume');
@@ -473,94 +539,177 @@ const song = (() => {
 })();
 
 /* ================= The scene: scroll once, everything becomes light and Yui speaks ================= */
-const VOICE = {"at":5.2,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.62,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.83,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8U8U7O6A3A5U8U7A7A7O3U2A0A3U6O5O6O7O6U4U3I3O3A4I3U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A2O8A9A9A8A9O8O6A4O2A0A0A7U7U7U7U8U8U6U6U7U5U5U4U3U3U2A0A0A0A0A0A0A0A0U3U8U9U9U8U8U8U8U3U3U5U5U2O2I3U6A6U6A4A5O4A2O5U6U3U6U7U3I3I4A3A0A4A5A4A3I3A2O2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A3A3A3U6A9A9O8O8O6U4A0A0A0U4O8O7U7U7U6U8U7U5U6U6U2I2U6U6U5U3A0A0O6A5A4A4A3I2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"};
-const TALK = { stop: 1.9, open: 12.4, wait: 15, loop: 8 };       // seconds; stop is when the dance gives way to the "Talk" clip
+const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":4.72,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your email here, too.","Мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U8U9U7U4U6U9U8U7U7U8U5U2U2A0A7A6A4A4A4A4A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U7A9A8A8A4A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U5O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U2U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6U9U9U7U5A9A9A9U6U3O2A4U6U4I4U6U7U7U7O6A6A5A5A5A2A0I2U5U5U4U3U3A0O3A5A3U5U6U5U4U3A2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
+const HELLO = 5.2;                                               // second of the "Talk" clip at which she starts speaking
+const TALK = { stop: 1.9, open: 12.1, wait: 16, loop: 8 };   // stop: the dance gives way to "Talk"; the last seconds of the clip repeat
+const ASK = { tap: 1.12, give: 2.3, form: 2.9, wait: 3.2, loop: 8 }, READ = { look: 0.7, up: 3.74 }, BACK = 1.7;
+/* Where a submitted project goes: an address that accepts a form post with the fields "file" and "email".
+   While this is empty nothing can be sent, and the form says so. ?demo plays the whole scene without sending. */
+const SEND_TO = '';
+const DEMO = !SEND_TO && new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
 const stage = (() => {
-  const $ = (id) => document.getElementById(id), hero = $('top'), say = $('say'), choices = $('choices');
+  const $ = (id) => document.getElementById(id), root = document.documentElement, hero = $('top'), say = $('say'), choices = $('choices');
   const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
-  const s = { phase: 'dance', since: 0, clip: 0, speech: -1, heard: false, open: false, onLight: null, onBack: null };
+  const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject');
+  // phase: dance or talk. act: what she is doing within talk (null while she waits), at: seconds since that began
+  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null };
+
+  /* Nothing moves the page while the scene plays; it is released once she stands and waits */
+  const lock = (on) => root.classList.toggle('held', on);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) { scrollTo(0, 0); lock(true); }
 
   // Her voice. A browser may refuse sound before the first tap; the subtitles and her lips carry on, and that tap brings the voice.
-  let ctx = null, clip = null, source = null;
+  let ctx = null, source = null; const clips = {};
+  const load = (name) => clips[name] ??= fetch(`voice/${name === 'hello' ? 'yui-hello' : name}.mp3?v=2`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
   const wake = () => {
     try { ctx ??= new AudioContext(); } catch { return; }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    clip ??= fetch('voice/yui-hello.mp3').then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
+    load('hello');
   };
   const allowed = () => navigator.userActivation?.hasBeenActive ?? ctx?.state === 'running';
-  const speak = async (from) => {
-    wake(); const asked = performance.now(), b = await clip; if (!b || !ctx || s.phase !== 'talk') return;
-    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]).catch(() => {});
-    if (ctx.state !== 'running') return;
-    from += (performance.now() - asked) / 1000; if (from >= b.duration || source) return;
-    source = ctx.createBufferSource(); source.buffer = b; source.connect(ctx.destination); source.start(0, Math.max(0, from));
-    source.onended = () => { source = null; }; s.heard = true; tap.hidden = true;
-  };
   const silence = () => { try { source?.stop(); } catch { /* already over */ } source = null; };
+  let shown = -1;
+  const speak = async (name) => {
+    silence(); s.words = VOICES[name]; s.speech = 0; shown = -1;
+    wake(); if (!ctx) return; const asked = performance.now(), b = await load(name); if (!b || s.words !== VOICES[name] || s.phase !== 'talk') return;
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]).catch(() => {});
+    if (ctx.state !== 'running' || s.words !== VOICES[name]) return;
+    const from = (performance.now() - asked) / 1000; if (from >= b.duration) return;
+    silence(); const mine = source = ctx.createBufferSource(); mine.buffer = b; mine.connect(ctx.destination); mine.start(0, from < 0.12 ? 0 : from);
+    mine.onended = () => { if (source === mine) source = null; }; s.heard = true; tap.hidden = true;
+  };
   for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, (e) => {
     if (!allowed()) return;
     wake();
-    if (s.phase !== 'talk' || s.heard || !tap || tap.hidden || e.target.closest?.('button, a, .song')) return;
-    s.speech = 0; speak(0);                                       // say it again, this time aloud
+    if (s.phase !== 'talk' || s.act || s.heard || tap.hidden || e.target.closest?.('button, a, .song')) return;
+    speak('hello');                                               // say it again, this time aloud
   }, { passive: true });
 
-  let shown = -1;
   const subtitle = (t) => {
-    let i = -1; VOICE.lines.forEach((l, k) => { if (t >= l[0]) i = k; });
-    if (i === shown) return; shown = i;
-    if (i < 0) { en.className = mn.className = ''; return; }
-    en.className = mn.className = '';
-    setTimeout(() => { if (shown !== i) return; en.textContent = VOICE.lines[i][1]; mn.textContent = VOICE.lines[i][2]; en.className = mn.className = 'on'; }, i ? 160 : 0);
+    let i = -1; s.words.lines.forEach((l, k) => { if (t >= l[0]) i = k; });
+    if (i === shown) return; shown = i; const words = s.words;
+    en.className = mn.className = ''; if (i < 0) return;
+    setTimeout(() => { if (shown !== i || s.words !== words) return; en.textContent = words.lines[i][1]; mn.textContent = words.lines[i][2]; en.className = mn.className = 'on'; }, 160);
   };
+  const hush = () => { silence(); s.words = null; s.speech = -1; tap.hidden = true; en.className = mn.className = ''; };
 
-  const open = () => { if (s.open) return; s.open = true; choices.classList.add('open'); };
+  const open = () => { if (s.open) return; s.open = true; s.free = performance.now() + 500; choices.classList.add('open'); lock(false); };
   const go = () => {
     if (s.phase !== 'dance') return;
-    s.phase = 'talk'; s.since = 0; s.clip = 0; s.speech = -1; s.heard = false; s.open = false; shown = -1;
+    s.phase = 'talk'; s.since = 0; s.clip = 0; s.act = null; s.heard = false; s.open = false; hush(); lock(true);
     wake(); song.rest(); s.onLight?.(); hero.classList.remove('back'); hero.classList.add('lit');
   };
   const back = () => {
-    if (s.phase !== 'talk') return;
-    s.phase = 'dance'; s.since = 0; silence(); tap.hidden = true; en.className = mn.className = ''; s.open = false;
+    if (s.phase !== 'talk' || s.act || !s.open) return;
+    s.phase = 'dance'; s.since = 0; hush(); s.open = false; lock(true);
     choices.classList.remove('open'); reset(); s.onBack?.(); hero.classList.remove('lit'); hero.classList.add('back'); song.wake();
   };
 
-  /* One wheel step, swipe or key. While she performs the page holds still; a second scroll brings the options at once. */
-  const top = () => scrollY < 3, down = (fresh) => {
+  /* One wheel step, swipe or key starts the scene. Until she stands and waits, scrolling does nothing. */
+  s.free = 0;
+  const top = () => scrollY < 3, down = () => {
     if (!top()) return false;
     if (s.phase === 'dance') { go(); return true; }
-    if (s.open) return performance.now() < s.free;
-    if (fresh && s.since > 2.5) { open(); s.free = performance.now() + 700; }
-    return true;
+    return !s.open || performance.now() < s.free;
   };
-  s.free = 0;
   let lastWheel = 0;
   addEventListener('wheel', (e) => {
     if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const fresh = e.timeStamp - lastWheel > 260; lastWheel = e.timeStamp;
-    if (e.deltaY > 0) { if (down(fresh)) e.preventDefault(); }
-    else if (e.deltaY < 0 && fresh && scrollY <= 0 && s.phase === 'talk' && s.since > 2.5) back();
+    if (e.deltaY > 0) { if (down()) e.preventDefault(); }
+    else if (e.deltaY < 0 && fresh && scrollY <= 0) back();
   }, { passive: false });
   let y0 = null, used = false;
-  addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; used = false; }, { passive: true });
+  addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 && !e.target.closest?.('input') ? e.touches[0].clientY : null; used = false; }, { passive: true });
   addEventListener('touchmove', (e) => {
     if (y0 === null) return; const d = e.touches[0].clientY - y0;
-    if (d < 0 && top() && !(s.open && !used)) { if (e.cancelable) e.preventDefault(); if (d < -14 && !used) { used = true; down(true); } }
-    else if (d > 40 && scrollY <= 0 && !used && s.phase === 'talk' && s.since > 2.5) { used = true; back(); }
+    if (d < 0 && top() && !(s.open && !used)) { if (e.cancelable) e.preventDefault(); if (d < -14 && !used) { used = true; down(); } }
+    else if (d > 40 && scrollY <= 0 && !used) { used = true; back(); }
   }, { passive: false });
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('button, a, input, iframe')) return;
-    if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (down(!e.repeat)) e.preventDefault(); }
-    else if (['ArrowUp', 'PageUp', 'Escape'].includes(e.key) && scrollY <= 0 && s.since > 1) back();
+    if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (down()) e.preventDefault(); }
+    else if (['ArrowUp', 'PageUp', 'Escape'].includes(e.key) && scrollY <= 0) back();
   });
 
-  // What is behind each option comes later
+  // Only one option works for now; what is behind the others comes later
   const notes = [...choices.querySelectorAll('small')].map((n) => [n, n.textContent]);
   const reset = () => { for (const [n, text] of notes) { n.textContent = text; n.parentNode.classList.remove('soon'); } };
   choices.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    reset(); b.classList.add('soon'); b.querySelector('small').textContent = 'Удахгүй нээгдэнэ';
+    const b = e.target.closest('button'); if (!b || s.act || !s.open) return;
+    reset(); if (b === first) { act('ask'); return; }
+    b.classList.add('soon'); b.querySelector('small').textContent = 'Удахгүй нээгдэнэ';
   });
+
+  /* ---- Sending a project: she taps the window, holds out her palms, takes the file, reads it, answers ---- */
+  const act = (name) => { s.act = name; s.at = 0; s.did = {}; hero.dataset.act = name ?? ''; if (!name) delete hero.dataset.act; };
+  const once = (key, time, what) => { if (s.at >= time && !s.did[key]) { s.did[key] = true; what(); } };
+  // Screen spots over the hero, kept up to date by the dancer: her fingertip and her palms
+  s.finger = null; s.palms = null;
+  const spot = (x, y) => { const b = first.getBoundingClientRect(); return [x - b.left - b.width / 2, y - b.top - b.height / 2]; };
+  let glide = null;
+  const summon = () => {
+    const h = hero.getBoundingClientRect(), p = s.finger ?? [h.width * 0.3, h.height * 0.35], half = first.offsetWidth / 2;
+    const [x, y] = spot(h.left + Math.max(half * 0.92 + 8, p[0] - half * 0.42), h.top + p[1]);
+    glide = first.animate([{ transform: getComputedStyle(first).transform }, { transform: `translate(${x}px, ${y}px) scale(0.92)` }], { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  };
+  const place = () => {                                           // the form floats just above her hands; on phones it takes the place of the options
+    if (innerWidth <= 760) { form.style.top = form.style.left = ''; return; }
+    const h = hero.clientHeight, p = s.palms ?? [hero.clientWidth / 2, h * 0.52];
+    form.style.left = p[0] + 'px'; form.style.top = Math.min(h - form.offsetHeight - 120, Math.max(110, p[1] - form.offsetHeight - 6)) + 'px';
+  };
+  const ready = () => SEND_TO || DEMO;
+  const tell = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
+  const greet = () => tell(DEMO ? 'Туршилт: файл хаашаа ч илгээгдэхгүй.' : ready() ? `PDF, Word, Excel, PowerPoint, ZIP. ${MAX_MB} MB хүртэл.` : 'Файл илгээх хэсэг удахгүй нээгдэнэ.');
+  const accept = (f) => {
+    if (!f) { picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); return false; }
+    if (f.size > MAX_MB * 1048576) { file.value = ''; picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); tell(`Файл ${MAX_MB} MB-аас том байна. Жижигрүүлээд дахин сонгоно уу.`, true); return false; }
+    picked.textContent = f.name; form.classList.add('has'); greet(); return true;
+  };
+  file.addEventListener('change', () => accept(file.files[0]));
+  form.addEventListener('dragover', (e) => e.preventDefault());
+  form.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) { file.files = e.dataTransfer.files; accept(file.files[0]); } });
+  let sending = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (sending || s.act !== 'ask' || !ready()) return;
+    const f = file.files[0];
+    if (!f) { tell('Эхлээд файлаа сонгоно уу.', true); file.focus(); return; }
+    if (!accept(f)) return;
+    if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { tell('Хариу авах мэйл хаягаа зөв бичнэ үү.', true); mail.focus(); return; }
+    sending = done.disabled = true; tell('Илгээж байна…');
+    try {
+      if (SEND_TO) {
+        const data = new FormData(); data.append('email', mail.value.trim()); data.append('file', f);
+        const r = await fetch(SEND_TO, { method: 'POST', body: data, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status);
+      }
+      if (s.act !== 'ask') return;
+      s.onPaper?.(f.name, mail.value.trim()); form.classList.remove('open'); document.activeElement?.blur(); act('read');
+    } catch { tell('Илгээж чадсангүй. Интернэтээ шалгаад дахин дарна уу.', true); }
+    finally { sending = false; done.disabled = !ready(); }
+  });
+  const home = () => { form.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
+  leave.addEventListener('click', () => { if (s.act === 'ask' && !sending) home(); });
+  again.addEventListener('click', () => { if (s.act === 'read') home(); });
+  const play = () => {
+    if (s.act === 'ask') {
+      once('okay', 0.12, () => { load('give'); load('done'); load('next'); choices.classList.add('picked'); summon(); speak('ok'); });
+      once('tap', ASK.tap, () => { first.classList.add('hit'); choices.classList.add('gone'); });
+      once('give', ASK.give, () => speak('give'));
+      once('form', ASK.form, () => { greet(); done.disabled = !ready(); form.classList.add('open'); place(); });
+      if (s.did.form) place();
+    } else if (s.act === 'read') {
+      once('paper', 0.25, () => { s.paper = true; });
+      once('talk', READ.look, () => speak('done'));
+      once('end', READ.look + VOICES.done.long + 0.4, () => { again.classList.add('open'); again.focus({ preventScroll: true }); });
+    } else if (s.act === 'back') {
+      once('next', BACK - 0.35, () => speak('next'));
+      once('open', BACK, () => {
+        glide?.cancel(); glide = null; form.reset(); accept(null); first.classList.remove('hit'); choices.classList.remove('picked', 'gone', 'open');
+        void choices.offsetWidth; choices.classList.add('open'); s.clip = TALK.wait; act(null);
+      });
+    }
+  };
 
   // Mouth shape 30 times a second, prepared from the recording: a letter for the vowel, a digit for how open
   const mouth = { A: 0, I: 0, U: 0, O: 0 };
@@ -568,15 +717,15 @@ const stage = (() => {
   s.step = (dt) => {
     s.since += dt;
     if (s.phase === 'talk') {
-      if (reduce) s.clip = Math.max(s.clip + dt, VOICE.at);
+      if (reduce) s.clip = Math.max(s.clip + dt, HELLO);
       else if (s.since > TALK.stop) s.clip += dt;
-      if (s.speech < 0 && s.clip >= VOICE.at) { s.speech = 0; speak(0); setTimeout(() => { if (s.phase === 'talk' && !s.heard) tap.hidden = false; }, 900); }
-      else if (s.speech >= 0) s.speech += dt;
-      if (s.speech >= 0) subtitle(s.speech);
+      if (!s.did0 && s.clip >= HELLO) { s.did0 = true; speak('hello'); setTimeout(() => { if (s.phase === 'talk' && !s.act && !s.heard) tap.hidden = false; }, 900); }
+      if (s.speech >= 0) { s.speech += dt; subtitle(s.speech); }
       if (s.clip >= TALK.open || (reduce && s.since > 0.4)) open();
-    }
-    const i = s.phase === 'talk' && s.speech >= 0 ? Math.floor(s.speech * 30) * 2 : -1, k = 1 - Math.exp(-dt * 22);
-    const v = i >= 0 && i < VOICE.mouth.length ? VOICE.mouth[i] : '', a = v ? Number(VOICE.mouth[i + 1]) / 9 : 0;
+      if (s.act) { s.at += dt; play(); }
+    } else s.did0 = false;
+    const track = s.words?.mouth ?? '', i = s.speech >= 0 ? Math.floor(s.speech * 30) * 2 : -1, k = 1 - Math.exp(-dt * 22);
+    const v = i >= 0 && i < track.length ? track[i] : '', a = v ? Number(track[i + 1]) / 9 : 0;
     for (const m in mouth) mouth[m] += ((m === v ? a : 0) - mouth[m]) * k;
   };
   return s;
@@ -711,7 +860,7 @@ function initDancer() {
   const blinkers = [];
   let dancer = null, shownAt = 0;
   const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb?v=2').then((gltf) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb?v=3').then((gltf) => {
     const body = gltf.scene, skinned = [];
     body.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
     for (const mesh of skinned) {
@@ -727,7 +876,7 @@ function initDancer() {
     body.scale.setScalar(1.2);
     scene.add(body);
     const mixer = new THREE.AnimationMixer(body), clip = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)); a.play(); return a; };
-    dancer = { body, mixer, dance: clip('Dance'), talk: clip('Talk'), bones: Object.fromEntries(['UpperChest', 'Neck', 'Head'].map((n) => [n, body.getObjectByName('J_Bip_C_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
+    dancer = { body, mixer, dance: clip('Dance'), Talk: clip('Talk'), Ask: clip('Ask'), Read: clip('Read'), Back: clip('Back'), bones: Object.fromEntries(['C_UpperChest', 'C_Neck', 'C_Head', 'L_Middle1', 'R_Middle1'].map((n) => [n.replace('C_', ''), body.getObjectByName('J_Bip_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
   }).catch((e) => console.warn('Бүжигчний загвар ачаалагдсангүй:', e));
 
   /* The figures are drawn off screen, blurred for glow, then thrown onto drifting smoke. */
@@ -802,15 +951,36 @@ function initDancer() {
       gl_FragColor.a = clamp(max(solid, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)) * 0.6), 0.0, 1.0);
     }`);
 
-  let zoom = 0, board4 = null;
+  /* The sheet that lands on her palms */
+  const sheetCanvas = document.createElement('canvas'); sheetCanvas.width = 420; sheetCanvas.height = 560;
+  const sheetMap = new THREE.CanvasTexture(sheetCanvas); sheetMap.anisotropy = 4;
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.36, 8, 12), new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: sheetMap }, uOn: { value: 0 }, uTime: time }, side: THREE.DoubleSide,
+    vertexShader: 'uniform float uTime; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z += 0.012 * sin(uv.y * 5.0 + uTime * 1.3) + 0.05 * pow(abs(uv.x - 0.5) * 2.0, 2.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+    fragmentShader: `uniform sampler2D uMap; uniform float uOn; uniform float uTime; varying vec2 vUv;
+      void main(){ if (vUv.y > uOn * 1.05) discard; vec3 c = texture2D(uMap, vUv).rgb; vec2 e = min(vUv, 1.0 - vUv);
+        float edge = smoothstep(0.025, 0.0, min(e.x, e.y)), scan = smoothstep(0.03, 0.0, abs(vUv.y - uOn * 1.05)) * step(uOn, 0.99);
+        gl_FragColor = vec4(c * vec3(0.62, 0.8, 0.95) + vec3(0.2, 0.8, 1.0) * edge * 0.6 + vec3(1.0, 0.75, 0.35) * scan * 2.0, 1.0); }`,
+  }));
+  sheet.visible = false; sheet.frustumCulled = false; scene.add(sheet);
+  stage.onPaper = (name, from) => {
+    const g = sheetCanvas.getContext('2d'); g.fillStyle = '#f4fbff'; g.fillRect(0, 0, 420, 560);
+    g.fillStyle = '#e64b92'; g.fillRect(36, 40, 70, 8); g.fillStyle = '#17204a'; g.font = '600 27px "Golos Text", sans-serif';
+    const fit = (text, w) => { let t = text; while (t.length > 4 && g.measureText(t).width > w) t = t.slice(0, -2); return t === text ? t : t + '…'; };
+    g.fillText(fit(name, 330), 36, 92); g.font = '400 20px "Golos Text", sans-serif'; g.fillStyle = '#4b5a92'; g.fillText(fit(from, 335), 36, 126);
+    g.fillStyle = '#aebbdc'; for (let i = 0; i < 14; i++) g.fillRect(36, 166 + i * 25, i % 5 === 4 ? 190 : 330 + ((i * 37) % 18), 7);
+    sheetMap.needsUpdate = true;
+  };
+
+  let zoom = 0, tray = 0, board4 = null;
   function frameShot() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     // Headline, Yui, board from left to right. Phones: Yui and the board share the stage above the headline.
     // When she speaks the camera moves in and puts her in the middle, between the options.
     const narrow = innerWidth <= 760, z = smooth(zoom), mix = THREE.MathUtils.lerp;
     const centre = mix(narrow ? 0.34 : 0.64, 0.5, z), room = w * (narrow ? 0.66 : 0.38), wide = 2 * Math.tan(THREE.MathUtils.degToRad(13));
-    const far = (narrow ? 1.12 : 1.27) * Math.max(5.3, 1.75 / (wide * (room / h))), near = Math.max(1.34 / wide, narrow ? 0.72 / (wide * (w / h)) : 0);
-    camera.position.set(0, mix(1.05, 1.3, z), mix(far, near, z)); camera.lookAt(0, mix(narrow ? 0.93 : 0.97, narrow ? 1.15 : 1.1, z), 0);
+    const far = (narrow ? 1.12 : 1.27) * Math.max(5.3, 1.75 / (wide * (room / h))), low = smooth(tray), near = Math.max(mix(1.34, narrow ? 0.98 : 1.0, low) / wide, narrow ? 0.72 / (wide * (w / h)) : 0);
+    camera.position.set(0, mix(1.05, mix(1.3, 1.36, low), z), mix(far, near, z)); camera.lookAt(0, mix(narrow ? 0.93 : 0.97, narrow ? mix(1.15, 1.32, low) : mix(1.1, 1.19, low), z), 0);
     camera.setViewOffset(w, h, -w * (centre - 0.5), 0, w, h);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const foot = new THREE.Vector3(0, 0, 0).project(camera), top = new THREE.Vector3(0, 1.72, 0).project(camera), u = fog.uniforms;
@@ -847,7 +1017,7 @@ function initDancer() {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
 
   /* Small human habits: uneven blinks, darting eyes, a head that follows the pointer */
-  const look = { yaw: 0, pitch: 0, eyeX: 0, eyeY: 0, dartX: 0, dartY: 0, next: 0, on: 0 };
+  const look = { yaw: 0, pitch: 0, eyeX: 0, eyeY: 0, dartX: 0, dartY: 0, next: 0, on: 0, down: 0 };
   const lids = { next: 2.5, from: -9, twice: false };
   const blinkAt = (t) => {
     if (t > lids.next) { lids.from = t; lids.next = lids.twice ? t + 0.32 : t + 2.1 + Math.random() * 3.6; lids.twice = !lids.twice && Math.random() < 0.18; }
@@ -873,6 +1043,7 @@ function initDancer() {
     stage.onBack = () => dust?.start(-1);
   }
 
+  const parts = { Talk: 1, Ask: 0, Read: 0, Back: 0 }, palmL = new THREE.Vector3(); let sweet = 0;
   let pull = 0, coast = 0, lastBeat = 23;                              // pull: 0 the dance, 1 the "Talk" clip
   return function frame(t, dt) {
     if (!visible) return;
@@ -880,6 +1051,7 @@ function initDancer() {
     const talking = stage.phase === 'talk', stopped = talking && (reduce || stage.since > TALK.stop);
     const ease = (v, to, sec) => reduce ? to : clamp(v + Math.sign(to - v) * dt / sec);
     zoom = ease(zoom, talking && (reduce || stage.since > 1.2) ? 1 : 0, 2.2); frameShot();
+    tray = ease(tray, (stage.act === 'ask' && stage.at > 1.5) || stage.act === 'read' ? 1 : 0, 1.3);
     lamp.value = ease(lamp.value, talking ? 0 : 1, 0.7);
     pull = ease(pull, stopped ? 1 : 0, 0.95);
     const arriving = dust ? dust.step(dt) : 0; charge.value += (arriving * (0.8 + 0.2 * Math.sin(t * 23)) - charge.value) * (1 - Math.exp(-dt * 9));
@@ -891,8 +1063,22 @@ function initDancer() {
       if (stopped) { coast += dt * 1.86 * Math.pow(1 - pull, 2); } else { if (pull === 0) coast = 0; lastBeat = song.beat(dt); }
       const b = lastBeat + coast, k = 1 - Math.exp(-dt * 4), w = smooth(pull), c = reduce ? TALK.wait : stage.clip;
       dancer.dance.time = b % BEATS; dancer.dance.setEffectiveWeight(1 - w);
-      if (talking) dancer.talk.time = c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop;
-      dancer.talk.setEffectiveWeight(w); dancer.mixer.update(0);
+      if (talking) {
+        const n = stage.at, now = { ask: 'Ask', read: 'Read', back: 'Back' }[stage.act] ?? 'Talk';
+        dancer[now].time = now === 'Talk' ? (c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop) : now === 'Ask' ? (n < ASK.wait ? n : ASK.wait + (n - ASK.wait) % ASK.loop) : Math.min(n, dancer[now].getClip().duration - 0.001);
+        for (const name in parts) parts[name] = ease(parts[name], name === now ? 1 : 0, 0.4);
+      } else if (w === 0) Object.assign(parts, { Talk: 1, Ask: 0, Read: 0, Back: 0 });
+      const all = Object.values(parts).reduce((x, y) => x + smooth(y), 0) || 1;
+      for (const name in parts) dancer[name].setEffectiveWeight(w * smooth(parts[name]) / all);
+      dancer.mixer.update(0);
+      // Where her fingertip will tap and where her palms are, in the page's own pixels, for the window and the form
+      if (stage.act) {
+        const r = canvas.getBoundingClientRect(), o = document.getElementById('top').getBoundingClientRect(), px = (v) => { v.project(camera); return [(v.x * 0.5 + 0.5) * r.width + r.left - o.left, (0.5 - v.y * 0.5) * r.height + r.top - o.top]; };
+        dancer.body.updateMatrixWorld(true); dancer.bones.L_Middle1.getWorldPosition(palmL); dancer.bones.R_Middle1.getWorldPosition(at); at.add(palmL).multiplyScalar(0.5);
+        sheet.position.set(at.x, at.y + 0.055, at.z + 0.02); sheet.rotation.set(-0.95, dancer.body.rotation.y, 0, 'YXZ');
+        stage.palms = px(at); stage.finger = px(palmL.set(-0.316, 1.284, 0.422));
+      }
+      const page = sheet.material.uniforms.uOn; page.value = ease(page.value, stage.paper && talking ? 1 : 0, stage.paper ? 0.9 : 0.6); sheet.visible = page.value > 0.001;
       beat.value = song.playing && !talking ? Math.pow(1 - (b % 1), 3) : 0;
       if (!reduce) {
         // Where to look: the pointer, or on a phone the last touch for a moment, then the visitor
@@ -900,23 +1086,28 @@ function initDancer() {
         dancer.body.updateMatrixWorld(true); dancer.bones.Head.getWorldPosition(at); at.y += 0.06; at.project(camera);
         const hx = r.left + (at.x * 0.5 + 0.5) * r.width, hy = r.top + (0.5 - at.y * 0.5) * r.height;
         const wantX = idle ? 0.05 * Math.sin(t * 0.37) : clamp((pointer.px - hx) / (innerWidth * 0.5), -1, 1), wantY = idle ? 0 : clamp((pointer.py - hy) / (innerHeight * 0.6), -1, 1);
-        look.on += ((talking && stage.clip > VOICE.at - 0.2 ? 1 : 0) - look.on) * (1 - Math.exp(-dt * 2.2));
+        const heed = !talking || stage.clip < HELLO - 0.2 ? 0 : !stage.act ? 1 : stage.act === 'ask' ? (stage.at < 2.2 ? 0 : 0.4) : stage.act === 'read' ? (stage.at < READ.up + 0.4 ? 0 : 0.35) : 0.4;
+        look.on += (heed - look.on) * (1 - Math.exp(-dt * 2.2));
         look.yaw += (wantX - look.yaw) * (1 - Math.exp(-dt * 3.6)); look.pitch += (wantY - look.pitch) * (1 - Math.exp(-dt * 3.6));
         if (t > look.next) { look.next = t + 0.5 + Math.random() * 2.2; const far = Math.random() < 0.2 ? 0.05 : 0.018; look.dartX = (Math.random() - 0.5) * far * 2; look.dartY = (Math.random() - 0.5) * far; }
         const e = 1 - Math.exp(-dt * 20);                               // eyes arrive before the head does
         look.eyeX += (clamp((wantX - look.yaw) * 0.3 + wantX * 0.1, -0.2, 0.2) + look.dartX - look.eyeX) * e; look.eyeY += (clamp((wantY - look.pitch) * 0.15 + wantY * 0.07, -0.09, 0.09) + look.dartY - look.eyeY) * e;
         const bodyTurn = talking ? look.yaw * 0.24 * look.on : clamp(pointer.x - 0.28, -1, 1) * 0.2;
         dancer.body.rotation.y += (bodyTurn - dancer.body.rotation.y) * k; dancer.body.updateMatrixWorld(true);
-        const o = look.on; if (o > 0.002) {
+        const reading = stage.act === 'read' && stage.at > 0.3 && stage.at < READ.up ? 1 : 0; look.down += (reading - look.down) * (1 - Math.exp(-dt * 8));
+        const o = look.on; {
           turn(dancer.bones.UpperChest, look.yaw * 0.1 * o, look.pitch * 0.02 * o); turn(dancer.bones.Neck, look.yaw * 0.13 * o, look.pitch * 0.05 * o);
           turn(dancer.bones.Head, look.yaw * 0.2 * o, look.pitch * (look.pitch > 0 ? 0.07 : 0.14) * o);
-          for (const eye of dancer.eyes) { eye.quaternion.copy(eye.userData.rest ??= eye.quaternion.clone()); turn(eye, look.eyeX * o, look.eyeY * o); }
+          for (const eye of dancer.eyes) { eye.quaternion.copy(eye.userData.rest ??= eye.quaternion.clone()); turn(eye, look.eyeX * o + look.down * 0.05 * Math.sin(stage.at * 3.4), look.eyeY * o + look.down * 0.1); }
         }
         // Eyes close halfway through the head shake, stay closed for the deep breath, then open
-        const rest = talking && stopped ? smooth(clamp((c - 2.3) / 0.35)) * (1 - smooth(clamp((c - VOICE.at + 0.35) / 0.3))) : 0, blink = Math.max(rest, blinkAt(t));
-        const cheer = talking ? smooth(clamp((c - VOICE.at) / 0.4)) : 0, m = stage.mouth;
+        const rest = talking && stopped ? smooth(clamp((c - 2.3) / 0.35)) * (1 - smooth(clamp((c - HELLO + 0.35) / 0.3))) : 0, blink = Math.max(rest, blinkAt(t));
+        // Her sweetest smile, eyes closed: when she holds out her hands, when she has asked, and when all is well
+        const n = stage.at, during = (a, b) => n > a && n < b, glad = stage.act === 'ask' ? during(2, 3.7) || during(ASK.give + VOICES.give.long - 0.1, ASK.give + VOICES.give.long + 1.6) : stage.act === 'read' ? during(READ.look + VOICES.done.long - 0.7, READ.look + VOICES.done.long + 1.5) : false;
+        sweet += ((glad ? 1 : 0) - sweet) * (1 - Math.exp(-dt * 9));
+        const cheer = talking ? smooth(clamp((c - HELLO) / 0.4)) : 0, m = stage.mouth;
         for (const mesh of blinkers) {
-          face(mesh, 'blink', blink); face(mesh, 'smile', 0.28 * cheer * (1 - Math.min(1, m.A + m.O + m.U + m.I)));
+          face(mesh, 'blink', blink * (1 - sweet)); face(mesh, 'joy', sweet); face(mesh, 'smile', (0.28 + sweet * 0.35) * cheer * (1 - Math.min(1, m.A + m.O + m.U + m.I)));
           for (const v in m) face(mesh, v, m[v]);
           face(mesh, 'O', Math.max(m.O, talking ? 0.3 * smooth(clamp((c - 4.1) / 0.3)) * (1 - smooth(clamp((c - 4.8) / 0.35))) : 0));      // breathing out
         }
