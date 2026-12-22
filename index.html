@@ -543,10 +543,10 @@ const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хө
 const HELLO = 5.2;                                               // second of the "Talk" clip at which she starts speaking
 const TALK = { stop: 1.9, open: 12.1, wait: 16, loop: 8 };   // stop: the dance gives way to "Talk"; the last seconds of the clip repeat
 const ASK = { tap: 1.12, give: 2.3, form: 2.9, wait: 3.2, loop: 8 }, READ = { look: 0.7, up: 3.74 }, BACK = 1.7;
-/* Where a submitted project goes: an address that accepts a form post with the fields "file" and "email".
-   While this is empty nothing can be sent, and the form says so. ?demo plays the whole scene without sending. */
-const SEND_TO = '';
-const DEMO = !SEND_TO && new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
+/* Where a submitted project goes: the company's own Google script, which mails the file to the owner and answers { ok }.
+   If this is empty nothing can be sent, and the form says so. ?demo plays the whole scene without sending. */
+const SEND_TO = 'https://script.google.com/macros/s/AKfycbzTeEspLqj4o-16qxSoselhToGZXUDkPU4Z3v60hXjA31ot3xDn2TKg3-tBnq7wjw1zSw/exec';
+const DEMO = new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
 const stage = (() => {
   const $ = (id) => document.getElementById(id), root = document.documentElement, hero = $('top'), say = $('say'), choices = $('choices');
   const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
@@ -664,6 +664,7 @@ const stage = (() => {
   const greet = () => tell(DEMO ? 'Туршилт: файл хаашаа ч илгээгдэхгүй.' : ready() ? `PDF, Word, Excel, PowerPoint, ZIP. ${MAX_MB} MB хүртэл.` : 'Файл илгээх хэсэг удахгүй нээгдэнэ.');
   const accept = (f) => {
     if (!f) { picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); return false; }
+    if (!/\.(pdf|docx?|xlsx?|pptx?|txt|zip|jpe?g|png)$/i.test(f.name) || !f.size) { file.value = ''; picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); tell('PDF, Word, Excel, PowerPoint, ZIP, зураг эсвэл текст файл сонгоно уу.', true); return false; }
     if (f.size > MAX_MB * 1048576) { file.value = ''; picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); tell(`Файл ${MAX_MB} MB-аас том байна. Жижигрүүлээд дахин сонгоно уу.`, true); return false; }
     picked.textContent = f.name; form.classList.add('has'); greet(); return true;
   };
@@ -677,11 +678,16 @@ const stage = (() => {
     if (!f) { tell('Эхлээд файлаа сонгоно уу.', true); file.focus(); return; }
     if (!accept(f)) return;
     if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { tell('Хариу авах мэйл хаягаа зөв бичнэ үү.', true); mail.focus(); return; }
-    sending = done.disabled = true; tell('Илгээж байна…');
+    sending = done.disabled = true; tell('Илгээж байна, түр хүлээнэ үү…');
     try {
-      if (SEND_TO) {
-        const data = new FormData(); data.append('email', mail.value.trim()); data.append('file', f);
-        const r = await fetch(SEND_TO, { method: 'POST', body: data, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status);
+      if (!DEMO) {
+        const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(f); });
+        // Plain text keeps this a simple request, which the Google script can answer from another site
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 120000);
+        try {
+          const r = await fetch(SEND_TO, { method: 'POST', body: JSON.stringify({ email: mail.value.trim(), name: f.name, data }), signal: stop.signal });
+          if (!(await r.json()).ok) throw new Error('refused');
+        } finally { clearTimeout(timer); }
       }
       if (s.act !== 'ask') return;
       s.onPaper?.(f.name, mail.value.trim()); form.classList.remove('open'); document.activeElement?.blur(); act('read');
