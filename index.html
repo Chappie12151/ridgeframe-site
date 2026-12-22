@@ -218,10 +218,12 @@
   .choices #sendProject { --edge: #ffc46b; border: 2px solid var(--edge); box-shadow: 0 0 26px rgba(255, 180, 80, 0.5), inset 0 0 24px rgba(255, 190, 110, 0.2); }
   .choices #sendProject b { color: #ffe2b0; } .choices #sendProject:hover, .choices #sendProject:focus-visible { box-shadow: 0 0 40px rgba(255, 180, 80, 0.8), inset 0 0 26px rgba(255, 200, 130, 0.35); }
   .choices.open #sendProject { animation-name: plate-in; }
-  .choices.picked button { pointer-events: none; } .choices.picked { z-index: 5; } .choices.picked li:first-child { z-index: 2; } .choices.picked #sendProject { position: relative; z-index: 2; }
+  .choices.picked button { pointer-events: none; } .choices.picked { z-index: 5; } .choices.picked li:has(.chosen) { z-index: 2; } .choices.picked .chosen { position: relative; z-index: 2; }
   .choices button { transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s, opacity 0.7s, filter 0.7s; }
   .choices.gone button { opacity: 0; filter: brightness(2.6) blur(5px); }
-  .choices.gone #sendProject { transition-delay: 0.45s; }
+  .choices #takeTest { --edge: #5ff5c4; border: 2px solid var(--edge); box-shadow: 0 0 26px rgba(80, 245, 190, 0.45), inset 0 0 24px rgba(120, 255, 210, 0.18); } .choices #takeTest b { color: #c9ffec; }
+  .choices #takeTest:hover, .choices #takeTest:focus-visible { box-shadow: 0 0 40px rgba(80, 245, 190, 0.75), inset 0 0 26px rgba(150, 255, 220, 0.32); }
+  .choices.gone .chosen { transition-delay: 0.45s; } .choices.gone #takeTest.chosen { opacity: 1; filter: none; }
   .choices #sendProject.hit { animation: hit 0.55s ease-out; }
   @keyframes hit { 0% { filter: none; } 18% { filter: brightness(2.4); box-shadow: 0 0 0 0 rgba(255, 210, 140, 0.9), 0 0 60px rgba(255, 200, 120, 1); } 100% { filter: none; box-shadow: 0 0 0 24px rgba(255, 210, 140, 0), 0 0 26px rgba(255, 180, 80, 0.5); } }
 
@@ -245,12 +247,7 @@
   .send .row { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
   .send button, .again { min-height: 44px; padding: 0 1.1rem; border-radius: 10px; cursor: pointer; font: 600 1rem var(--body); color: var(--fog); background: rgba(9, 7, 23, 0.55); border: 1px solid rgba(150, 236, 255, 0.45); }
   .send button[type="submit"] { color: #241300; background: #ffc46b; border-color: #ffc46b; } .send button[type="submit"]:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.75); } .send button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-  /* The sample project: a window beside the form that she turns into a sheet of paper */
-  .sample { position: absolute; z-index: 5; width: 200px; padding: 0.8rem 0.95rem; text-align: left; cursor: pointer; color: #fff; font: inherit; border: 2px solid var(--holo); border-radius: 4px 18px 4px 18px; visibility: hidden; opacity: 0;
-    background: repeating-linear-gradient(0deg, rgba(77, 232, 255, 0.07) 0 1px, transparent 1px 4px), linear-gradient(170deg, rgba(20, 70, 120, 0.88), rgba(34, 20, 92, 0.9)); box-shadow: 0 0 26px rgba(77, 232, 255, 0.45), inset 0 0 22px rgba(120, 220, 255, 0.18); transition: opacity 0.45s 0.25s, visibility 0s 0.7s, box-shadow 0.25s; }
-  .sample.open { visibility: visible; opacity: 1; transition: opacity 0.45s 0.25s, box-shadow 0.25s; } .sample.busy { pointer-events: none; }
-  .sample:hover, .sample:focus-visible { box-shadow: 0 0 40px rgba(77, 232, 255, 0.75), inset 0 0 26px rgba(120, 220, 255, 0.3); }
-  .sample b { display: block; font: 600 1rem/1.25 var(--display); } .sample small { display: block; margin-top: 0.3rem; font: 400 0.88rem/1.35 var(--body); color: #c4d9f5; }
+  /* The test: a window she turns into a sheet of paper */
   .gift { position: absolute; z-index: 5; left: 50%; bottom: 8.7rem; transform: translateX(-50%); display: flex; gap: 0.6rem; visibility: hidden; opacity: 0; transition: opacity 0.4s; } .gift.open { visibility: visible; opacity: 1; }
   .gift > * { min-height: 46px; padding: 0 1.2rem; display: grid; place-items: center; border-radius: 10px; cursor: pointer; font: 600 1rem var(--body); text-decoration: none; white-space: nowrap; }
   .gift button { color: var(--fog); background: rgba(20, 40, 90, 0.88); border: 1px solid rgba(150, 236, 255, 0.45); } .gift a { color: #241300; background: #ffc46b; border: 1px solid #ffc46b; } .gift a:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.75); }
@@ -273,12 +270,11 @@
     .hero[data-act="ask"] .say { top: auto; bottom: 0.7rem; } .hero[data-act="ask"] .say .en { font-size: 0.92rem; } .hero[data-act="ask"] .say .mn { font-size: 0.86rem; line-height: 1.35; }
     .hero[data-act="read"] .say, .hero[data-act="magic"] .say { top: calc(max(54svh, 330px) + 1rem); } .again, .gift { bottom: 5.5rem; }
     .send .who input { padding: 0 0.6rem; }
-    .sample { right: 0.7rem; top: 4.4rem; width: 8.1rem; padding: 0.55rem 0.65rem; } .sample b { font-size: 0.82rem; } .sample small { display: none; }
   }
   @media (max-width: 760px) and (max-height: 660px) { .send { top: calc(max(54svh, 330px) - 1.2rem); gap: 0.4rem; padding: 0.6rem 0.7rem; } .hero[data-act="ask"] .say { bottom: 0.4rem; gap: 0.15rem; } }
   @media (min-width: 1001px) and (max-width: 1180px) { .say { bottom: 7rem; } .again, .gift { bottom: 11.5rem; } }
-  @media (min-width: 761px) and (max-width: 1000px) { .again, .gift { bottom: 11.5rem; } .sample { width: 176px; } }
-  @media (prefers-reduced-motion: reduce) { .brand, .brand .ghost, .choices #sendProject.hit { animation: none; } .send, .sample, .gift, .choices button { transition: none; } }
+  @media (min-width: 761px) and (max-width: 1000px) { .again, .gift { bottom: 11.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .brand, .brand .ghost, .choices #sendProject.hit { animation: none; } .send, .gift, .choices button { transition: none; } }
 
   @media (min-width: 761px) and (max-width: 1000px) { .say { bottom: 7rem; } .hero h1, .hero .hero-copy > p { max-width: 23rem; } }
   @media (max-width: 760px) and (max-height: 660px) { .hero .choices { gap: 0.4rem 0.55rem; } .hero .choices li button { min-height: 44px !important; padding-block: 0.2rem; } }
@@ -362,7 +358,7 @@
     <li><button type="button" id="sendProject"><b>Төсөл илгээх</b><small>Төслийн материалаа илгээж, хариу авах</small></button></li>
     <li><button type="button"><b>AI хөгжүүлэлт</b><small>Бизнесийн үйл ажиллагааг хиймэл оюунаар автоматжуулах</small></button></li>
     <li><button type="button"><b>Төслийн баг</b><small>Төлөвлөлтөөс хэрэгжүүлэлт хүртэлх удирдлага</small></button></li>
-    <li><button type="button"><b>Төсөл бичүүлэх</b><small>Судалгаа, тооцоо, төслийн баримт бичиг</small></button></li>
+    <li><button type="button" id="takeTest"><b>Төслийн шалгалт өгөх</b><small>Даалгавраа авч, төслөө бичээд илгээх</small></button></li>
     <li><button type="button"><b>Тест хийлгэх</b><small>Хэрэглэгчийн туршилт, чанарын үнэлгээ</small></button></li>
     <li><button type="button"><b>Вэб, апп, систем</b><small>Байгууллагын хэрэгцээнд нийцсэн IT шийдэл</small></button></li>
     <li><button type="button"><b>Багт нэгдэх</b><small>Мэргэжилтэн, гүйцэтгэгчийн хамтын ажиллагаа</small></button></li>
@@ -376,7 +372,6 @@
     <div class="row"><button type="button" id="sendBack">Буцах</button><button type="submit" id="sendDone">Болсон</button></div>
   </form>
   <button type="button" class="again" id="again">Буцах</button>
-  <button type="button" class="sample" id="sample"><b>Загвар төсөл авах</b><small>Даалгавар, шаардлагатай танилцах</small></button>
   <div class="gift" id="gift"><button type="button" id="giftBack">Буцах</button><a id="giftTake" href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx">Татаж авах</a></div>
 
   <div class="say" id="say" aria-live="polite">
@@ -562,9 +557,11 @@ const song = (() => {
 })();
 
 /* ================= The scene: scroll once, everything becomes light and Yui speaks ================= */
-const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":5.11,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your name and email here, too.","Нэр, мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U9U9U7U4U6U9U8U7U8U8U5U2U2A0A7A6A4A5A4A5A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U8A9A9A8A5A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U6O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U3U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6O9U8U6A9A9A8O4A2U4U7U8U8O7O6O6O5O6U6U4A3A5U6I3U2U5U8U8U8U7O6A5A5A5A4A2A0I2U4I4O3O3U2A0A0O2A7A4U4U6U5U3U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"magic":{"long":9.46,"lines":[[0.02,"Okay! Now, watch closely.","За! Одоо сайн хараарай."],[2.63,"Abracadabra!","Абракадабра!"],[4.63,"Here you go! Everything you need is inside.","Май! Хэрэгтэй мэдээлэл бүгд дотор нь бий."],[7.48,"When you’re done, come back and give it to me.","Дуусаад буцаж ирээд надад өгөөрэй."]],"mouth":"A0A6O9U9O9U5U2I3A2U6I7U6U6U5U3A0A0A0U4U7A7O6A6A7O6U4U5A7A8O5A0A4A4A0A2A3U7U6U5U4U4I2U4U3I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A4O7O7O8A9U4U7U7U2I2U7U8U4U7A6A5O7A7O2U4O4A4A3U3A3A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0I2I2U5U8U9U7U6U6U7U5U2A3U8A7A6A5A4A4O4U3A0A0A0A0A0A0A0A0A7A8A9A3O3U7U6A0A0U7U7U8U7U7U7U7U6U7U7U6U7U3U4U5U3U4U5U4U5U4O4A4A4O4A7O5O4A4A3A2A2I2U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0U4U9U9U8U8U8U4O4O8A8O6A7A7O5U5U5U4A0A0A0A0A0A0I2A3O7A8U8U9U5O7A8A7A7A5A3A0A2U5U6U5U2U6U8U3U5U4A0I7A3U4U4I2I2I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
+const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":5.11,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your name and email here, too.","Нэр, мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U9U9U7U4U6U9U8U7U8U8U5U2U2A0A7A6A4A5A4A5A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U8A9A9A8A5A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U6O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U3U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6O9U8U6A9A9A8O4A2U4U7U8U8O7O6O6O5O6U6U4A3A5U6I3U2U5U8U8U8U7O6A5A5A5A4A2A0I2U4I4O3O3U2A0A0O2A7A4U4U6U5U3U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"again":{"long":2.65,"lines":[[0.05,"Oh, you’re back!","Өө, та эргээд ирлээ!"],[1.18,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0A6U9O9O9O9U9U7U6U8U7U3O7A7A5A5A4A3A2A0A2I2A2A0A0A0A0A0A0A0A0A0A0A0A0A3A4A4I5A9A9A9O8O7O5U3A0A0U3U5A9O6U7U7U6U7U8U7U4U6U6U2I2U5I6U6U5I2I2A0O4O4A4A3A3O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"magic":{"long":9.46,"lines":[[0.02,"Okay! Now, watch closely.","За! Одоо сайн хараарай."],[2.63,"Abracadabra!","Абракадабра!"],[4.63,"Here you go! Everything you need is inside.","Май! Хэрэгтэй мэдээлэл бүгд дотор нь бий."],[7.48,"When you’re done, come back and give it to me.","Дуусаад буцаж ирээд надад өгөөрэй."]],"mouth":"A0A6O9U9O9U5U2I3A2U6I7U6U6U5U3A0A0A0U4U7A7O6A6A7O6U4U5A7A8O5A0A4A4A0A2A3U7U6U5U4U4I2U4U3I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A4O7O7O8A9U4U7U7U2I2U7U8U4U7A6A5O7A7O2U4O4A4A3U3A3A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0I2I2U5U8U9U7U6U6U7U5U2A3U8A7A6A5A4A4O4U3A0A0A0A0A0A0A0A0A7A8A9A3O3U7U6A0A0U7U7U8U7U7U7U7U6U7U7U6U7U3U4U5U3U4U5U4U5U4O4A4A4O4A7O5O4A4A3A2A2I2U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0U4U9U9U8U8U8U4O4O8A8O6A7A7O5U5U5U4A0A0A0A0A0A0I2A3O7A8U8U9U5O7A8A7A7A5A3A0A2U5U6U5U2U6U8U3U5U4A0I7A3U4U4I2I2I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
 const HELLO = 5.2;                                               // second of the "Talk" clip at which she starts speaking
 const TALK = { stop: 1.9, open: 12.1, wait: 16, loop: 8 };   // stop: the dance gives way to "Talk"; the last seconds of the clip repeat
+/* For a visitor she already knows, "Talk" runs from "from" to "leave" and carries on at "enter": the greeting without the introduction */
+const AGAIN = { from: 4.4, leave: 6.55, enter: 6.55 + 4.95 - VOICES.again.lines[1][0] - 0.1 };
 const ASK = { tap: 1.12, give: 2.3, form: 2.9, wait: 3.2, loop: 8 }, READ = { look: 0.7, up: 3.74 }, BACK = 1.7;
 const MAGIC = { say: 0.3, tap: 2, over: 3.15, burst: 4.3, hold: 5.35, wait: 6.4, loop: 8 };   // she taps the window, it turns to mist over her palm, and the mist to paper
 /* Where a submitted project goes: the company's own Google script, which mails the file to the owner and answers { ok }.
@@ -574,14 +571,19 @@ const DEMO = new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
 const stage = (() => {
   const $ = (id) => document.getElementById(id), root = document.documentElement, hero = $('top'), say = $('say'), choices = $('choices');
   const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
-  const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject'), who = $('sendName'), sample = $('sample'), gift = $('gift'), take = $('giftTake');
+  const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject'), who = $('sendName'), test = $('takeTest'), gift = $('gift'), take = $('giftTake');
   // phase: dance or talk. act: what she is doing within talk (null while she waits), at: seconds since that began
-  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null, taken: 0 };
+  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null, taken: 0, skipped: -1 };
 
   /* Nothing moves the page while the scene plays; it is released once she stands and waits */
   const lock = (on) => root.classList.toggle('held', on);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  if (!location.hash) { scrollTo(0, 0); lock(true); }
+  if (['', '#', '#top'].includes(location.hash)) { if (location.hash) history.replaceState(null, '', location.pathname + location.search); scrollTo(0, 0); lock(true); }
+  document.querySelector('.brand').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });   // keeps #top out of the address, so a reload starts at the front
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  // Someone she has met before is not introduced to her again
+  let met = false; try { met = localStorage.getItem('met') === '1'; } catch { /* storage can be switched off */ }
+  let greeting = met ? 'again' : 'hello';
 
   // Her voice. A browser may refuse sound before the first tap; the subtitles and her lips carry on, and that tap brings the voice.
   let ctx = null, source = null; const clips = {};
@@ -589,7 +591,7 @@ const stage = (() => {
   const wake = () => {
     try { ctx ??= new AudioContext(); } catch { return; }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    load('hello');
+    load(greeting);
   };
   const allowed = () => navigator.userActivation?.hasBeenActive ?? ctx?.state === 'running';
   const silence = () => { try { source?.stop(); } catch { /* already over */ } source = null; };
@@ -607,7 +609,7 @@ const stage = (() => {
     if (!allowed()) return;
     wake();
     if (s.phase !== 'talk' || s.act || s.heard || tap.hidden || e.target.closest?.('button, a, .song')) return;
-    speak('hello');                                               // say it again, this time aloud
+    speak(greeting);                                              // say it again, this time aloud
   }, { passive: true });
 
   const subtitle = (t) => {
@@ -618,10 +620,10 @@ const stage = (() => {
   };
   const hush = () => { silence(); s.words = null; s.speech = -1; tap.hidden = true; en.className = mn.className = ''; };
 
-  const open = () => { if (s.open) return; s.open = true; s.free = performance.now() + 500; choices.classList.add('open'); lock(false); };
+  const open = () => { if (s.open) return; s.open = true; met = true; try { localStorage.setItem('met', '1'); } catch { /* same */ } s.free = performance.now() + 500; choices.classList.add('open'); lock(false); };
   const go = () => {
     if (s.phase !== 'dance') return;
-    s.phase = 'talk'; s.since = 0; s.clip = 0; s.act = null; s.heard = false; s.open = false; hush(); lock(true);
+    greeting = met ? 'again' : 'hello'; s.phase = 'talk'; s.since = 0; s.clip = met ? AGAIN.from : 0; s.skipped = -1; s.act = null; s.heard = false; s.open = false; hush(); lock(true);
     wake(); song.rest(); s.onLight?.(); hero.classList.remove('back'); hero.classList.add('lit');
   };
   const back = () => {
@@ -662,7 +664,11 @@ const stage = (() => {
   const reset = () => { for (const [n, text] of notes) { n.textContent = text; n.parentNode.classList.remove('soon'); } };
   choices.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || s.act || !s.open) return;
-    reset(); if (b === first) { act('ask'); return; }
+    reset();
+    if (b === first || b === test) {
+      choices.querySelector('.chosen')?.classList.remove('chosen'); b.classList.add('chosen'); if (b === first) { act('ask'); return; }
+      s.taken = 0; s.paper = false; s.onPaper?.(['Төсөл бичигчийн', 'даалгавар'], 'Ridgeframe Systems ХХК'); act('magic'); return;
+    }
     b.classList.add('soon'); b.querySelector('small').textContent = 'Удахгүй нээгдэнэ';
   });
 
@@ -671,27 +677,21 @@ const stage = (() => {
   const once = (key, time, what) => { if (s.at >= time && !s.did[key]) { s.did[key] = true; what(); } };
   // Screen spots over the hero, kept up to date by the dancer: her fingertip and her palms
   s.finger = null; s.palms = null;
-  const spot = (x, y) => { const b = first.getBoundingClientRect(); return [x - b.left - b.width / 2, y - b.top - b.height / 2]; };
-  let glide = null, drift = null;
-  const lure = () => {                                             // the sample window comes to her other fingertip
-    const h = hero.getBoundingClientRect(), b = sample.getBoundingClientRect(), p = s.finger2 ?? [h.width * 0.7, h.height * 0.35];
-    const x = h.left + Math.min(h.width - b.width / 2 - 8, p[0] + b.width * 0.42) - b.left - b.width / 2, y = h.top + p[1] - b.top - b.height / 2;
-    s.pull = [x, y]; drift = sample.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px)` }], { duration: reduce ? 1 : 1300, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  let glide = null;
+  const summon = (b, side) => {                                    // the chosen window comes to her fingertip: side -1 on the left of the page, 1 on the right
+    const h = hero.getBoundingClientRect(), p = (side < 0 ? s.finger : s.finger2) ?? [h.width * (0.5 + side * 0.2), h.height * 0.35], half = b.offsetWidth / 2, r = b.getBoundingClientRect();
+    const x = side < 0 ? Math.max(half * 0.92 + 8, p[0] - half * 0.42) : Math.min(h.width - half * 0.92 - 8, p[0] + half * 0.42);
+    s.pull = [h.left + x - r.left - r.width / 2, h.top + p[1] - r.top - r.height / 2];
+    glide = b.animate([{ transform: getComputedStyle(b).transform }, { transform: `translate(${s.pull[0]}px, ${s.pull[1]}px) scale(0.92)` }], { duration: reduce ? 1 : side < 0 ? 900 : 1300, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
   };
-  const melt = () => {                                             // ...and shrinks into a wisp of mist there
-    const [x, y] = s.pull, b = sample.offsetWidth, h = hero.getBoundingClientRect(), r = sample.getBoundingClientRect(), p = s.finger2 ?? [0, 0], dx = h.left + p[0] - r.left - b / 2;
-    drift = sample.animate([{ transform: `translate(${x}px, ${y}px)`, filter: 'brightness(2.6)', opacity: 1 }, { transform: `translate(${x + dx}px, ${y}px) scale(0.05)`, filter: 'brightness(2) blur(9px)', opacity: 0 }], { duration: reduce ? 1 : 620, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'forwards' });
-  };
-  const summon = () => {
-    const h = hero.getBoundingClientRect(), p = s.finger ?? [h.width * 0.3, h.height * 0.35], half = first.offsetWidth / 2;
-    const [x, y] = spot(h.left + Math.max(half * 0.92 + 8, p[0] - half * 0.42), h.top + p[1]);
-    glide = first.animate([{ transform: getComputedStyle(first).transform }, { transform: `translate(${x}px, ${y}px) scale(0.92)` }], { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  const melt = () => {                                             // ...and the test shrinks into a wisp of mist there
+    const [x, y] = s.pull, h = hero.getBoundingClientRect(), r = test.getBoundingClientRect(), p = s.finger2 ?? [0, 0], dx = h.left + p[0] - r.left - r.width / 2;
+    glide = test.animate([{ transform: `translate(${x}px, ${y}px) scale(0.92)`, filter: 'brightness(2.6)', opacity: 1 }, { transform: `translate(${x + dx}px, ${y}px) scale(0.05)`, filter: 'brightness(2) blur(9px)', opacity: 0 }], { duration: reduce ? 1 : 620, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'forwards' });
   };
   const place = () => {                                           // the form floats just above her hands; on phones it takes the place of the options
-    if (innerWidth <= 760) { form.style.top = form.style.left = sample.style.top = sample.style.left = ''; return; }
+    if (innerWidth <= 760) { form.style.top = form.style.left = ''; return; }
     const h = hero.clientHeight, p = s.palms ?? [hero.clientWidth / 2, h * 0.52];
     form.style.left = p[0] + 'px'; form.style.top = Math.min(h - form.offsetHeight - 120, Math.max(110, p[1] - form.offsetHeight - 6)) + 'px';
-    sample.style.left = Math.min(hero.clientWidth - sample.offsetWidth - 12, p[0] + form.offsetWidth / 2 + 26) + 'px'; sample.style.top = parseFloat(form.style.top) + 14 + 'px';
   };
   const ready = () => SEND_TO || DEMO;
   const tell = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
@@ -727,33 +727,30 @@ const stage = (() => {
         } finally { clearTimeout(timer); }
       }
       if (s.act !== 'ask') return;
-      s.onPaper?.([f.name], `${who.value.trim()}, ${mail.value.trim()}`); form.classList.remove('open'); sample.classList.remove('open'); document.activeElement?.blur(); act('read');
+      s.onPaper?.([f.name], `${who.value.trim()}, ${mail.value.trim()}`); form.classList.remove('open'); document.activeElement?.blur(); act('read');
     } catch { tell('Илгээж чадсангүй. Интернэтээ шалгаад дахин дарна уу.', true); }
     finally { sending = false; done.disabled = !ready(); }
   });
-  const home = () => { form.classList.remove('open'); sample.classList.remove('open'); gift.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
+  const home = () => { form.classList.remove('open'); gift.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
   leave.addEventListener('click', () => { if (s.act === 'ask' && !sending) home(); });
-  sample.addEventListener('click', () => {
-    if (s.act !== 'ask' || sending || !sample.classList.contains('open')) return;
-    s.taken = 0; s.paper = false; s.onPaper?.(['Төсөл бичигчийн', 'даалгавар'], 'Ridgeframe Systems ХХК'); sample.classList.add('busy'); form.classList.remove('open'); act('magic');
-  });
   $('giftBack').addEventListener('click', () => { if (s.act === 'magic') home(); });
   take.addEventListener('click', (e) => { if (s.act !== 'magic' || s.taken) { e.preventDefault(); return; } s.taken = s.at; gift.classList.remove('open'); });
   again.addEventListener('click', () => { if (s.act === 'read') home(); });
   const play = () => {
     if (s.act === 'ask') {
-      once('okay', 0.12, () => { load('give'); load('magic'); load('done'); load('next'); choices.classList.add('picked'); summon(); speak('ok'); });
+      once('okay', 0.12, () => { load('give'); load('done'); load('next'); choices.classList.add('picked'); summon(first, -1); speak('ok'); });
       once('tap', ASK.tap, () => { first.classList.add('hit'); choices.classList.add('gone'); });
       once('give', ASK.give, () => speak('give'));
-      once('form', ASK.form, () => { greet(); done.disabled = !ready(); form.classList.add('open'); sample.classList.add('open'); place(); });
+      once('form', ASK.form, () => { greet(); done.disabled = !ready(); form.classList.add('open'); place(); });
       if (s.did.form) place();
     } else if (s.act === 'read') {
       once('paper', 0.25, () => { s.paper = true; });
       once('talk', READ.look, () => speak('done'));
       once('end', READ.look + VOICES.done.long + 0.4, () => { again.classList.add('open'); again.focus({ preventScroll: true }); });
     } else if (s.act === 'magic') {
+      once('start', 0.05, () => { load('next'); choices.classList.add('picked', 'gone'); });
       once('say', MAGIC.say, () => speak('magic'));
-      once('lure', MAGIC.tap - 1.45, lure);
+      once('lure', MAGIC.tap - 1.45, () => summon(test, 1));
       once('melt', MAGIC.tap, melt);
       once('paper', MAGIC.burst, () => { s.paper = true; });
       once('gift', MAGIC.say + VOICES.magic.lines[2][0] + 1.3, () => { gift.classList.add('open'); take.focus({ preventScroll: true }); });
@@ -761,7 +758,7 @@ const stage = (() => {
     } else if (s.act === 'back') {
       once('next', BACK - 0.35, () => speak('next'));
       once('open', BACK, () => {
-        glide?.cancel(); drift?.cancel(); glide = drift = null; sample.classList.remove('busy'); form.reset(); accept(null); first.classList.remove('hit'); choices.classList.remove('picked', 'gone', 'open');
+        for (const a of [...first.getAnimations(), ...test.getAnimations()]) if (!a.animationName) a.cancel(); glide = null; form.reset(); accept(null); first.classList.remove('hit'); choices.classList.remove('picked', 'gone', 'open');
         void choices.offsetWidth; choices.classList.add('open'); s.clip = TALK.wait; act(null);
       });
     }
@@ -775,7 +772,8 @@ const stage = (() => {
     if (s.phase === 'talk') {
       if (reduce) s.clip = Math.max(s.clip + dt, HELLO);
       else if (s.since > TALK.stop) s.clip += dt;
-      if (!s.did0 && s.clip >= HELLO) { s.did0 = true; speak('hello'); setTimeout(() => { if (s.phase === 'talk' && !s.act && !s.heard) tap.hidden = false; }, 900); }
+      if (s.skipped >= 0) s.skipped += dt; else if (greeting === 'again' && s.clip >= AGAIN.leave) { s.skipped = 0; s.clip += AGAIN.enter - AGAIN.leave; }
+      if (!s.did0 && s.clip >= HELLO) { s.did0 = true; speak(greeting); setTimeout(() => { if (s.phase === 'talk' && !s.act && !s.heard) tap.hidden = false; }, 900); }
       if (s.speech >= 0) { s.speech += dt; subtitle(s.speech); }
       if (s.clip >= TALK.open || (reduce && s.since > 0.4)) open();
       if (s.act) { s.at += dt; play(); }
@@ -931,8 +929,8 @@ function initDancer() {
     }
     body.scale.setScalar(1.2);
     scene.add(body);
-    const mixer = new THREE.AnimationMixer(body), clip = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)); a.play(); return a; };
-    dancer = { body, mixer, dance: clip('Dance'), Talk: clip('Talk'), Ask: clip('Ask'), Read: clip('Read'), Back: clip('Back'), Magic: clip('Magic'), bones: Object.fromEntries(['C_UpperChest', 'C_Neck', 'C_Head', 'L_Middle1', 'R_Middle1'].map((n) => [n.replace('C_', ''), body.getObjectByName('J_Bip_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
+    const mixer = new THREE.AnimationMixer(body), clip = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)); a.play(); return a; }, again = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name).clone()); a.play(); a.setEffectiveWeight(0); return a; };
+    dancer = { body, mixer, dance: clip('Dance'), Talk: clip('Talk'), Talk2: again('Talk'), Ask: clip('Ask'), Read: clip('Read'), Back: clip('Back'), Magic: clip('Magic'), bones: Object.fromEntries(['C_UpperChest', 'C_Neck', 'C_Head', 'L_Middle1', 'R_Middle1'].map((n) => [n.replace('C_', ''), body.getObjectByName('J_Bip_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
   }).catch((e) => console.warn('Бүжигчний загвар ачаалагдсангүй:', e));
 
   /* The figures are drawn off screen, blurred for glow, then thrown onto drifting smoke. */
@@ -1111,7 +1109,7 @@ function initDancer() {
     stage.onBack = () => dust?.start(-1);
   }
 
-  const parts = { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0 }, palmL = new THREE.Vector3(); let sweet = 0, held = false;
+  const parts = { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0, Talk2: 0 }, palmL = new THREE.Vector3(); let sweet = 0, held = false;
   let pull = 0, coast = 0, lastBeat = 23;                              // pull: 0 the dance, 1 the "Talk" clip
   return function frame(t, dt) {
     if (!visible) return;
@@ -1119,7 +1117,7 @@ function initDancer() {
     const talking = stage.phase === 'talk', stopped = talking && (reduce || stage.since > TALK.stop);
     const ease = (v, to, sec) => reduce ? to : clamp(v + Math.sign(to - v) * dt / sec);
     zoom = ease(zoom, talking && (reduce || stage.since > 1.2) ? 1 : 0, 2.2); frameShot();
-    tray = ease(tray, (stage.act === 'ask' && stage.at > 1.5) || stage.act === 'read' || stage.act === 'magic' ? 1 : 0, 1.3);
+    tray = ease(tray, (stage.act === 'ask' && stage.at > 1.5) || stage.act === 'read' || (stage.act === 'magic' && stage.at > MAGIC.tap + 0.3) ? 1 : 0, 1.3);
     lamp.value = ease(lamp.value, talking ? 0 : 1, 0.7);
     pull = ease(pull, stopped ? 1 : 0, 0.95);
     const arriving = dust ? dust.step(dt) : 0; charge.value += (arriving * (0.8 + 0.2 * Math.sin(t * 23)) - charge.value) * (1 - Math.exp(-dt * 9));
@@ -1134,8 +1132,10 @@ function initDancer() {
       if (talking) {
         const n = stage.at, now = { ask: 'Ask', read: 'Read', back: 'Back', magic: 'Magic' }[stage.act] ?? 'Talk';
         dancer[now].time = now === 'Talk' ? (c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop) : now === 'Ask' ? (n < ASK.wait ? n : ASK.wait + (n - ASK.wait) % ASK.loop) : now === 'Magic' ? (n < MAGIC.wait ? n : MAGIC.wait + (n - MAGIC.wait) % MAGIC.loop) : Math.min(n, dancer[now].getClip().duration - 0.001);
-        for (const name in parts) parts[name] = ease(parts[name], name === now ? 1 : 0, 0.4);
-      } else if (w === 0) Object.assign(parts, { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0 });
+        // The jump over her introduction: what she was doing runs on for a moment while the next gesture takes over
+        if (stage.skipped >= 0 && stage.skipped < 0.6) { if (parts.Talk2 === 0 && stage.skipped < 0.1) { parts.Talk2 = 1; parts.Talk = 0; } dancer.Talk2.time = AGAIN.leave + stage.skipped; }
+        for (const name in parts) parts[name] = ease(parts[name], name === now ? 1 : 0, now === 'Magic' ? 0.8 : stage.skipped >= 0 && stage.skipped < 0.7 ? 0.6 : 0.4);
+      } else if (w === 0) Object.assign(parts, { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0, Talk2: 0 });
       const all = Object.values(parts).reduce((x, y) => x + smooth(y), 0) || 1;
       for (const name in parts) dancer[name].setEffectiveWeight(w * smooth(parts[name]) / all);
       dancer.mixer.update(0);
