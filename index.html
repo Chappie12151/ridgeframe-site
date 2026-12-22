@@ -66,7 +66,6 @@
       linear-gradient(180deg, var(--night), var(--dusk));
     overflow: hidden;
   }
-  #robot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .hero-copy { position: relative; z-index: 2; width: var(--wrap); margin-inline: auto; pointer-events: none; padding-block: 7rem 4rem; }
   .hero-copy > * { pointer-events: auto; max-width: 34rem; }
   .hero h1 {
@@ -86,7 +85,6 @@
   .btn.primary { background: var(--holo); color: #05121a; border-color: transparent; }
   .btn.primary:hover { box-shadow: 0 0 0 4px rgba(77, 232, 255, 0.18), 0 0 34px rgba(77, 232, 255, 0.55); }
   .btn.ghost:hover { border-color: var(--pink); box-shadow: 0 0 26px rgba(255, 62, 165, 0.35); }
-  .hero .hint { margin-top: 2.5rem; color: var(--fog-dim); font-size: 0.88rem; opacity: .8; }
 
   /* ---------- Sections ---------- */
   .section { width: var(--wrap); margin-inline: auto; padding-block: clamp(4.5rem, 10vw, 8rem); }
@@ -128,38 +126,27 @@
   .note { margin-top: 1rem; color: var(--fog-dim); font-size: 0.95rem; }
 
   footer { border-top: 1px solid var(--line); }
-  footer div { width: var(--wrap); margin-inline: auto; padding-block: 2rem 7rem; color: var(--fog-dim); font-size: 0.9rem; }
+  footer div { width: var(--wrap); margin-inline: auto; padding-block: 2rem; color: var(--fog-dim); font-size: 0.9rem; }
 
-  footer .credit { margin-top: 0.4rem; font-size: 0.8rem; max-width: calc(100% - 8rem); }
+  footer .credit { margin-top: 0.4rem; font-size: 0.8rem; }
 
   /* ---------- Hologram ---------- */
-  .holo {
-    position: fixed; right: -1.5rem; bottom: 3.2rem; z-index: 20;
-    width: 400px; height: 480px; pointer-events: none;
-  }
-  .holo canvas {
-    width: 100%; height: 100%; display: block;
-    filter: drop-shadow(0 0 6px rgba(77, 232, 255, 0.45)) drop-shadow(0 0 26px rgba(255, 62, 165, 0.3));
-  }
-  .holo::before {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    background: radial-gradient(48% 52% at 50% 55%, rgba(9, 7, 23, 0.88) 35%, rgba(9, 7, 23, 0) 100%);
-  }
-  .holo.off::before { display: none; }
+  .holo { position: absolute; inset: 0; z-index: 1; }
+  .holo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .holo.off canvas { visibility: hidden; }
-  .holo-bar { position: absolute; inset: auto 0 -2.6rem 0; display: flex; justify-content: center; gap: 0.5rem; }
+  .holo-bar { position: absolute; right: 25%; bottom: 1.4rem; transform: translateX(50%); display: flex; gap: 0.5rem; }
   .holo button {
-    pointer-events: auto; height: 36px; min-width: 36px; border-radius: 18px;
+    height: 44px; min-width: 44px; border-radius: 22px;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     background: rgba(9, 7, 23, 0.82); color: var(--holo);
-    border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer;
-    font: 600 0.85rem/1 var(--body); padding: 0 0.6rem;
+    border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer; white-space: nowrap;
+    font: 600 0.95rem/1 var(--body); padding: 0 0.6rem;
   }
   #songPlay { padding-inline: 1rem; color: #fff; border-color: var(--pink); background: rgba(120, 18, 80, 0.75); }
   #songPlay i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
   #songPlay.playing i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
   .song {
-    position: fixed; right: 23rem; bottom: 1.2rem; z-index: 21; width: 320px; padding: 0.5rem;
+    position: fixed; right: calc(25% + 150px); bottom: 1.2rem; z-index: 21; width: 236px; padding: 0.5rem;
     background: rgba(21, 15, 51, 0.95); border: 1px solid rgba(255, 62, 165, 0.5); border-radius: 14px;
   }
   .song[hidden] { display: none; }
@@ -172,23 +159,21 @@
   .song p { margin: 0.5rem; font-size: 0.85rem; }
   .holo button:hover { box-shadow: 0 0 16px rgba(77, 232, 255, 0.6); }
 
-  .no-3d #robot, .no-3d .holo { display: none; }
+  .no-3d .holo { display: none; }
 
+  @media (max-width: 1100px) { .song { right: calc(25% + 105px); width: 216px; } }
   @media (max-width: 760px) {
     .nav ul { gap: 0.9rem; }
     .nav li a { font-size: 0.8rem; white-space: nowrap; }
     .brand { font-size: 0.9rem; }
     .nav li:nth-child(2) { display: none; }
     .hero { align-items: end; }
-    .hero-copy { padding-block: 56svh 4.5rem; }
-    .hero p { font-size: 1.05rem; max-width: calc(100% - 6.5rem); }
-    .hint { display: none; }
+    .hero-copy { padding-block: 64svh 3rem; }
+    .hero p { font-size: 1.05rem; }
     .work li { grid-template-columns: 1fr; }
-    .holo { width: 170px; height: 204px; right: -1.4rem; }
-    .holo-bar { inset-inline: auto 1.9rem; }
-    #songPlay { padding-inline: 0.7rem; }
-    #songPlay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .song { right: auto; left: 0.75rem; bottom: 0.9rem; width: 216px; }
+    .holo { inset: 0 0 auto 0; height: 64svh; }
+    .holo-bar { right: 50%; bottom: 0.6rem; }
+    .song { right: auto; left: 0.75rem; bottom: 0.75rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -217,7 +202,13 @@
     </ul>
   </nav>
 
-  <canvas id="robot" aria-hidden="true"></canvas>
+  <div class="holo" id="holo">
+    <canvas id="dancer" aria-hidden="true"></canvas>
+    <div class="holo-bar">
+      <button type="button" id="songPlay" aria-pressed="false"><i aria-hidden="true"></i><span>Дуутай бүжиглүүлэх</span></button>
+      <button type="button" id="holoToggle" aria-pressed="true" aria-label="Голограмыг унтраах" title="Голограмыг унтраах">⏻</button>
+    </div>
+  </div>
 
   <div class="hero-copy">
     <h1>Санааг ажилладаг систем болгоно</h1>
@@ -226,7 +217,6 @@
       <a class="btn primary" href="#work">Чиглэлүүдийг үзэх</a>
       <a class="btn ghost" href="#contact">Холбогдох</a>
     </div>
-    <p class="hint">Хулганаа хөдөлгөөд үзээрэй, робот таныг дагаж харна.</p>
   </div>
 </header>
 
@@ -270,16 +260,8 @@
 
 <footer><div>
   <p>© 2026 Ridgeframe Systems ХХК</p>
-  <p class="credit">Дуу: wiv, «i love u.» (YouTube). Голограм дүрийг VRoid Studio-ийн CC0 загваруудаас бүтээв.</p>
+  <p class="credit">Дуу: wiv, «i love u.» (YouTube). Голограм дүрийг VRoid Studio-ийн CC0 загваруудаас, бүжгийг mocap.cs.cmu.edu-гийн хөдөлгөөний бичлэгээс (NSF EIA-0196217) бүтээв.</p>
 </div></footer>
-
-<div class="holo" id="holo">
-  <canvas id="dancer" aria-hidden="true"></canvas>
-  <div class="holo-bar">
-  <button type="button" id="songPlay" aria-pressed="false"><i aria-hidden="true"></i><span>Дуутай бүжиглүүлэх</span></button>
-  <button type="button" id="holoToggle" aria-pressed="true" aria-label="Голограмыг унтраах" title="Голограмыг унтраах">⏻</button>
-  </div>
-</div>
 
 <div class="song" id="songCard" hidden>
   <button type="button" aria-label="Дууг хаах">✕</button>
@@ -289,146 +271,15 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => x * x * (3 - 2 * x);
-const mix = (a, b, k) => a + (b - a) * k;
 
-const mouse = { x: innerWidth * 0.3, y: innerHeight * 0.5, last: -1e9 };
-addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.last = performance.now(); }, { passive: true });
-
-/* ================= Robot ================= */
-function initRobot() {
-  const canvas = document.getElementById('robot');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.28;
-
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 0, 8.5);
-
-  const cyan = new THREE.PointLight(0x4de8ff, 60, 0, 2); cyan.position.set(-4.5, 2.2, 3.5);
-  const pink = new THREE.PointLight(0xff3ea5, 70, 0, 2); pink.position.set(4.5, 0.5, 2.5);
-  const amber = new THREE.PointLight(0xffb347, 30, 0, 2); amber.position.set(1, -3.5, 2.5);
-  const key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(0.5, 3, 5);
-  scene.add(cyan, pink, amber, key);
-
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0xe4e1f6, roughness: 0.32, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1634, roughness: 0.38, metalness: 0.75 });
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x05040c, roughness: 0.08, metalness: 0.4, clearcoat: 1 });
-  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
-  const eyeMat = glow(0x6ff0ff), pinkMat = glow(0xff4fb0), amberMat = glow(0xffc266);
-
-  const rig = new THREE.Group(); scene.add(rig);
-
-  // Torso
-  const torso = new THREE.Group(); rig.add(torso);
-  const body = new THREE.Mesh(new RoundedBoxGeometry(2.3, 1.7, 1.3, 8, 0.55), shell); body.position.y = -1.55; torso.add(body);
-  const panel = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.42, 0.12, 4, 0.06), glass); panel.position.set(0, -1.3, 0.62); torso.add(panel);
-  const bars = [];
-  for (let i = 0; i < 7; i++) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.02), i % 3 === 1 ? pinkMat : eyeMat);
-    bar.position.set(-0.33 + i * 0.11, -1.3, 0.69); torso.add(bar); bars.push(bar);
-  }
-  for (const sx of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.46, 32, 24), dark); shoulder.position.set(sx * 1.32, -1.15, 0); torso.add(shoulder);
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.2, 8, 24), shell); arm.position.set(sx * 1.45, -2.05, 0); torso.add(arm);
-  }
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.5, 32), dark); neck.position.y = -0.55; torso.add(neck);
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 12, 48), pinkMat); collar.rotation.x = Math.PI / 2; collar.position.y = -0.7; torso.add(collar);
-
-  // Head (pivots at the neck)
-  const head = new THREE.Group(); head.position.y = -0.35; rig.add(head);
-  const skull = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.3, 1.35, 8, 0.5), shell); skull.position.y = 0.72; head.add(skull);
-  const visor = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.7, 0.3, 8, 0.15), glass); visor.position.set(0, 0.72, 0.56); head.add(visor);
-  const eyes = new THREE.Group(); eyes.position.set(0, 0.72, 0.72); head.add(eyes);
-  const eyeGeo = new RoundedBoxGeometry(0.2, 0.34, 0.03, 4, 0.1);
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.x = -0.3;
-  const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.x = 0.3;
-  eyes.add(eyeL, eyeR);
-  const eyeLight = new THREE.PointLight(0x4de8ff, 1.2, 3, 2); eyeLight.position.set(0, 0.72, 1.1); head.add(eyeLight);
-  for (const sx of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 32), dark); ear.rotation.z = Math.PI / 2; ear.position.set(sx * 0.88, 0.72, 0); head.add(ear);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 10, 40), eyeMat); ring.rotation.y = Math.PI / 2; ring.position.set(sx * 0.97, 0.72, 0); head.add(ring);
-  }
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.42, 12), dark); mast.position.y = 1.56; head.add(mast);
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 16), amberMat); tip.position.y = 1.8; head.add(tip);
-
-  let narrow = false;
-  function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    const halfW = Math.tan(THREE.MathUtils.degToRad(15)) * camera.position.z * camera.aspect;
-    narrow = w < 760;
-    if (narrow) { rig.scale.setScalar(clamp(halfW / 2.4, 0.36, 0.7)); rig.position.set(0, 1.25, 0); }
-    else { rig.scale.setScalar(clamp(halfW / 4.6, 0.5, 0.84)); rig.position.set(halfW * 0.27, 0.2, 0); }
-  }
-  new ResizeObserver(resize).observe(canvas); resize();
-
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-
-  const headPos = new THREE.Vector3();
-  let yaw = 0, pitch = 0, nextBlink = 2, blink = 0, flash = 0;
-  addEventListener('pointerdown', () => { blink = 1; flash = 1; });
-
-  return function frame(t, dt) {
-    if (!visible) return;
-    const rect = canvas.getBoundingClientRect();
-    head.getWorldPosition(headPos); headPos.y += 0.7 * rig.scale.y; headPos.project(camera);
-
-    let dx, dy;
-    const idle = performance.now() - mouse.last > 3500;
-    if (idle) {
-      dx = reduce ? -0.25 : Math.sin(t * 0.45) * 0.55 - 0.15;
-      dy = reduce ? 0 : Math.sin(t * 0.7 + 1) * 0.2;
-    } else {
-      const px = ((mouse.x - rect.left) / rect.width) * 2 - 1;
-      const py = -(((mouse.y - rect.top) / rect.height) * 2 - 1);
-      dx = clamp((px - headPos.x) * (narrow ? 1.2 : 0.9), -1, 1);
-      dy = clamp((py - headPos.y) * 1.1, -1, 1);
-    }
-
-    const k = 1 - Math.exp(-dt * 7);
-    yaw = mix(yaw, dx * 0.72, k);
-    pitch = mix(pitch, -dy * 0.42, k);
-    head.rotation.y = yaw;
-    head.rotation.x = pitch;
-    head.rotation.z = -yaw * 0.12;
-    torso.rotation.y = yaw * 0.22;
-    eyes.position.x = mix(eyes.position.x, dx * 0.16, k);
-    eyes.position.y = 0.72 + mix(eyes.position.y - 0.72, dy * 0.1, k);
-
-    if (!reduce) rig.position.y += Math.sin(t * 1.3) * 0.0006;
-
-    // Blink
-    nextBlink -= dt;
-    if (nextBlink < 0) { blink = 1; nextBlink = 2.5 + Math.random() * 3.5; }
-    blink = Math.max(0, blink - dt * 6);
-    const boot = smooth(clamp((t - 0.35) / 0.5));
-    const open = boot * (1 - Math.sin(clamp(blink) * Math.PI) * 0.92);
-    eyeL.scale.y = eyeR.scale.y = Math.max(0.04, open);
-
-    flash = Math.max(0, flash - dt * 2.5);
-    tip.scale.setScalar(1 + flash * 0.9 + (reduce ? 0 : Math.sin(t * 3) * 0.08));
-    bars.forEach((b, i) => { b.scale.y = reduce ? 0.6 : 0.25 + Math.abs(Math.sin(t * 2.6 + i * 0.9)) * 0.75; });
-
-    renderer.render(scene, camera);
-  };
-}
+const pointer = { x: 0 };
+addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; }, { passive: true });
 
 /* ================= Song (official YouTube player) ================= */
 const song = (() => {
@@ -486,74 +337,9 @@ function initDancer() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 2 / 3, 0.1, 30);
-  camera.position.set(0, 1.25, 4.5); camera.lookAt(0, 1.07, 0);
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
 
   const uniforms = { uTime: { value: 0 }, uTop: { value: new THREE.Color(0x4de8ff) }, uLow: { value: new THREE.Color(0xff3ea5) } };
-  const holoMat = new THREE.ShaderMaterial({
-    uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: /* glsl */`
-      uniform float uTime; varying vec3 vN; varying vec3 vV; varying float vY;
-      float rnd(float x){ return fract(sin(x * 91.7) * 43758.5453); }
-      void main(){
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        float g = step(0.93, rnd(floor(uTime * 9.0)));
-        wp.x += g * sin(wp.y * 38.0 + uTime * 50.0) * 0.035;
-        vY = wp.y;
-        vec4 mv = viewMatrix * wp;
-        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: /* glsl */`
-      uniform float uTime; uniform vec3 uTop; uniform vec3 uLow;
-      varying vec3 vN; varying vec3 vV; varying float vY;
-      void main(){
-        float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5);
-        float scan = 0.7 + 0.3 * sin(vY * 64.0 - uTime * 6.0);
-        float flick = 0.9 + 0.1 * sin(uTime * 37.0);
-        vec3 col = mix(uLow, uTop, smoothstep(0.25, 1.55, vY));
-        float a = (0.34 + f * 0.9) * scan * flick;
-        gl_FragColor = vec4(col * 1.35, a);
-      }`,
-  });
-
-  const part = (geo, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, holoMat); m.position.set(x, y, z); parent.add(m); return m; };
-  const joint = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
-  const limb = (parent, r, len) => part(new THREE.CapsuleGeometry(r, len, 6, 14), parent, 0, -(len / 2 + r * 0.6), 0);
-
-  const root = joint(scene, 0, 0.14, 0);
-  const hips = joint(root, 0, 0.98, 0);
-  const pelvis = part(new THREE.SphereGeometry(0.14, 20, 14), hips); pelvis.scale.set(1.15, 0.8, 0.9);
-  const skirt = joint(hips, 0, 0.04, 0);
-  part(new THREE.CylinderGeometry(0.12, 0.34, 0.3, 28, 1, true), skirt, 0, -0.15, 0);
-  const spine = joint(hips, 0, 0.06, 0);
-  part(new THREE.CapsuleGeometry(0.105, 0.2, 6, 16), spine, 0, 0.2, 0);
-  const chest = joint(spine, 0, 0.4, 0);
-  part(new THREE.CapsuleGeometry(0.05, 0.26, 6, 12), chest, 0, 0, 0).rotation.z = Math.PI / 2;
-  const headJ = joint(chest, 0, 0.1, 0);
-  part(new THREE.CylinderGeometry(0.035, 0.04, 0.1, 12), headJ, 0, 0.04, 0);
-  part(new THREE.SphereGeometry(0.125, 24, 18), headJ, 0, 0.2, 0);
-  const hair = part(new THREE.SphereGeometry(0.14, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), headJ, 0, 0.215, -0.02); hair.rotation.x = -0.35;
-  const tail = joint(headJ, 0, 0.3, -0.1);
-  limb(tail, 0.045, 0.34);
-  const tail2 = joint(tail, 0, -0.4, 0); limb(tail2, 0.032, 0.26);
-
-  const arm = (sx) => {
-    const sh = joint(chest, sx * 0.19, 0, 0); limb(sh, 0.052, 0.2);
-    const el = joint(sh, 0, -0.29, 0); limb(el, 0.044, 0.19);
-    part(new THREE.SphereGeometry(0.045, 12, 10), el, 0, -0.29, 0);
-    return { sh, el };
-  };
-  const leg = (sx) => {
-    const th = joint(hips, sx * 0.085, -0.06, 0); limb(th, 0.075, 0.32);
-    const kn = joint(th, 0, -0.43, 0); limb(kn, 0.056, 0.33);
-    const foot = part(new THREE.CapsuleGeometry(0.04, 0.1, 4, 10), kn, 0, -0.44, 0.05); foot.rotation.x = Math.PI / 2;
-    return { th, kn };
-  };
-  const aL = arm(1), aR = arm(-1), lL = leg(1), lR = leg(-1);
-
-  // Skinned dancer with an original 32-beat routine. The simple figure above is only shown if this fails to load.
-  root.visible = false;
   let mixer = null, dancer = null, shownAt = 0;
   const reveal = { value: 0 }, beat = { value: 0 }, blinkers = [];
   const skinVertex = /* glsl */`
@@ -591,22 +377,25 @@ function initDancer() {
       float lum = dot(tex, vec3(0.3, 0.59, 0.11));
       float facing = abs(dot(normalize(vN), normalize(vV)));
       float rim = pow(1.0 - facing, 2.2);
-      float scan = 0.82 + 0.18 * sin(vW.y * 190.0 - uTime * 9.0);
+      float scan = 0.9 + 0.1 * sin(gl_FragCoord.y * 1.5 - uTime * 9.0);
       float sweep = smoothstep(0.1, 0.0, abs(fract(vW.y * 0.45 - uTime * 0.22) - 0.5));
       float grain = 0.86 + 0.14 * hash(floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0));
       vec3 holo = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
-      vec3 col = mix(holo * (0.1 + lum * 0.6), tex * tex * 0.8, 0.6);                      // skin, eyes
+      // Two-tone cel light from the upper left, so faces and folds stay readable when large
+      vec3 nrm = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+      float cel = uKind < -0.5 ? 0.92 : smoothstep(-0.02, 0.1, dot(nrm, normalize(vec3(-0.45, 0.55, 0.7)))); // the face stays evenly lit
+      vec3 col = tex * tex * mix(vec3(0.3, 0.26, 0.62), vec3(0.84, 0.86, 1.12), cel);      // skin, eyes
       if (uKind > 1.5) {                                                           // outfit: glowing trims
-        col = mix(holo * (0.18 + lum), tex * 1.5, 0.7) + uTop * smoothstep(0.35, 0.8, lum) * (0.25 + uBeat * 0.5);
+        col = mix(holo * (0.18 + lum), tex * 1.6, 0.7) * mix(0.65, 1.2, cel) + uTop * smoothstep(0.35, 0.8, lum) * (0.25 + uBeat * 0.5);
       } else if (uKind > 0.5) {                                                    // hair: violet to hot pink
         vec3 tip = vec3(1.0, 0.05, 0.48), crown = vec3(0.3, 0.1, 1.0);
-        col = mix(tip, crown, smoothstep(0.95, 1.55, vW.y)) * (0.12 + lum * lum * 1.0 + uBeat * 0.2);
+        col = mix(tip, crown, smoothstep(0.95, 1.55, vW.y)) * (0.1 + lum * lum * mix(0.55, 1.15, cel) + uBeat * 0.15);
       }
-      vec3 light3 = (col + holo * (rim * (uKind > 0.5 && uKind < 1.5 ? 0.2 : 0.5) + sweep * 0.08)) * scan * grain;
+      vec3 light3 = (col + holo * (rim * (uKind > 1.5 ? 0.45 : 0.22) + sweep * 0.07)) * scan * grain;
       light3 *= mix(0.55, 1.0, smoothstep(0.0, 0.4, vW.y)) * (0.95 + 0.05 * sin(uTime * 31.0));
       float edge = smoothstep(0.08, 0.0, uReveal * 2.1 - vW.y) * step(uReveal, 0.99);
       gl_FragColor = vec4(light3 + uTop * edge, 1.0);
-      gl_FragColor.a = clamp(max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b), 0.0, 1.0);
+      gl_FragColor.a = 0.95; // nearly solid, otherwise stacked layers add up and wash out the face
       #include <colorspace_fragment>
     }`;
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/neon-dancer.glb', (gltf) => {
@@ -616,7 +405,7 @@ function initDancer() {
     dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
     for (const mesh of skinned) {
       mesh.material = new THREE.ShaderMaterial({
-        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain }, uBeat: beat, uKind: { value: /HAIR/.test(mesh.material.name) ? 1 : /CLOTH/.test(mesh.material.name) ? 2 : 0 } },
+        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain }, uBeat: beat, uKind: { value: /HAIR/.test(mesh.material.name) ? 1 : /CLOTH/.test(mesh.material.name) ? 2 : /FACE|EYE|Face/.test(mesh.material.name) ? -1 : 0 } },
         vertexShader: skinVertex, fragmentShader: skinFragment, transparent: true, premultipliedAlpha: true,
       });
       mesh.frustumCulled = false;
@@ -629,7 +418,7 @@ function initDancer() {
     mixer = new THREE.AnimationMixer(dancer);
     mixer.clipAction(gltf.animations[0]).play();
     if (reduce) mixer.update(1.2);
-  }, undefined, (err) => { root.visible = true; console.warn('Бүжигчний загвар ачаалагдсангүй:', err); });
+  }, undefined, (err) => { console.warn('Бүжигчний загвар ачаалагдсангүй:', err); });
 
   // Drifting mist the figure is projected into
   const MIST = 34;
@@ -654,27 +443,25 @@ function initDancer() {
   base.position.y = 0.035; scene.add(base);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.012, 8, 56), new THREE.MeshBasicMaterial({ color: 0x4de8ff }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.075; scene.add(ring);
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.1, 40, 1, true), new THREE.ShaderMaterial({
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.78, 2.1, 48, 1, true), new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: `varying float vH; void main(){ vH = position.y / 2.1 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uTop; varying float vH; void main(){ float a = pow(vH, 2.2) * 0.2 * (0.9 + 0.1 * sin(uTime * 23.0)); gl_FragColor = vec4(uTop, a); }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uTop; varying float vH; void main(){ float a = pow(vH, 2.6) * 0.17 * (0.9 + 0.1 * sin(uTime * 23.0)); gl_FragColor = vec4(uTop, a); }`,
   }));
   cone.rotation.x = Math.PI; cone.position.y = 1.12; scene.add(cone);
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // Wide screens: figure sits in the right half, beside the headline. Phones: centred above it.
+    const narrow = innerWidth <= 760;
+    camera.position.set(0, 1.12, narrow ? 5.4 : 5.1); camera.lookAt(0, narrow ? 0.93 : 0.95, 0);
+    if (narrow) camera.clearViewOffset(); else camera.setViewOffset(w, h, -w * 0.25, 0, w, h);
+    camera.updateProjectionMatrix();
     mist.material.uniforms.uPx.value = h * renderer.getPixelRatio();
   }
   new ResizeObserver(resize).observe(canvas); resize();
-
-  const PI = Math.PI;
-  const moves = [
-    (b, s, c) => ({ lo: 2.55 + 0.35 * s, ro: 2.55 - 0.35 * s, lf: -0.1, rf: -0.1, le: 0.35 + 0.25 * c, re: 0.35 - 0.25 * c, yaw: 0.45 * Math.sin(b * PI / 2), sway: 0.1 }),
-    (b, s) => ({ lo: 1.25 + 1.15 * s, ro: 1.25 - 1.15 * s, lf: -0.5, rf: -0.5, le: 0.2, re: 0.2, yaw: 0.7 * Math.sin(b * PI / 2), sway: 0.17 }),
-    (b, s, c, f) => ({ lo: 1.45 + 0.22 * Math.sin(b * PI * 2), ro: 1.45 + 0.22 * Math.sin(b * PI * 2 + 1.6), lf: 0, rf: 0, le: 0.55 * Math.abs(s), re: 0.55 * Math.abs(c), yaw: f < 0.85 ? PI * 4 * smooth(f / 0.85) : 0, sway: 0.05 }),
-  ];
 
   let danceBeat = 0;
   let on = true;
@@ -686,67 +473,46 @@ function initDancer() {
     btn.setAttribute('aria-label', label); btn.title = label;
   });
 
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+
   return function frame(t, dt) {
     if (!on) return;
+    if (!visible) { song.beat(dt); return; }
     uniforms.uTime.value = reduce ? 0 : t;
     if (mixer) {
       if (!shownAt) shownAt = t;
       reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.6));
-      // The clip is 32 beats long, one second per beat, so song position maps straight onto it
+      // The clip is 40 beats long, one second per beat, so song position maps straight onto it
       const songBeat = song.beat(dt);
-      if (songBeat !== null) danceBeat = songBeat; else danceBeat += dt * 0.95;
+      if (songBeat !== null) danceBeat = songBeat; else danceBeat += dt * 1.6;
       if (!reduce) {
-        mixer.setTime(((danceBeat % 32) + 32) % 32);
+        mixer.setTime(((danceBeat % 40) + 40) % 40);
         beat.value = songBeat === null ? 0 : Math.pow(1 - (((danceBeat % 1) + 1) % 1), 3);
         ring.scale.setScalar(1 + beat.value * 0.12);
+        // She turns a little towards the pointer
+        dancer.rotation.y += (clamp(pointer.x - 0.4, -1, 1) * 0.3 - dancer.rotation.y) * (1 - Math.exp(-dt * 4));
         const wink = Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.09);
         for (const m of blinkers) m.morphTargetInfluences[0] = wink;
       }
       renderer.render(scene, camera);
       return;
     }
-    const b = (reduce ? 1.3 : t) * 1.85;
-    const s = Math.sin(b * PI), c = Math.cos(b * PI), bounce = Math.abs(s);
-    const ph = (b / 8) % 3, m = Math.floor(ph), f = ph - m;
-    const A = moves[m](b, s, c, f), B = moves[(m + 1) % 3](b, s, c, 0);
-    const k = smooth(clamp((f - 0.85) / 0.15));
-    const p = {}; for (const key in A) p[key] = mix(A[key], B[key], k);
-
-    root.rotation.y = -0.35 + p.yaw;
-    hips.position.set(p.sway * s * 0.5, 0.98 - 0.05 * bounce, 0);
-    hips.rotation.z = p.sway * s;
-    spine.rotation.z = -p.sway * 0.6 * s;
-    chest.rotation.z = -p.sway * 0.8 * s;
-    chest.rotation.y = 0.25 * Math.sin(b * PI / 2 + 0.6);
-    headJ.rotation.z = p.sway * 0.9 * s;
-    headJ.rotation.x = 0.08 * c;
-    skirt.rotation.z = -p.sway * 1.3 * Math.sin(b * PI - 0.6);
-    tail.rotation.x = 0.55 + bounce * 0.25;
-    tail.rotation.z = 0.5 * Math.sin(b * PI - 0.9);
-    tail2.rotation.z = 0.5 * Math.sin(b * PI - 1.6);
-
-    aL.sh.rotation.set(p.lf, 0, p.lo); aL.el.rotation.z = p.le;
-    aR.sh.rotation.set(p.rf, 0, -p.ro); aR.el.rotation.z = -p.re;
-
-    const up = Math.max(0, s), dn = Math.max(0, -s);
-    lL.th.rotation.x = -0.5 * up; lL.kn.rotation.x = 0.95 * up;
-    lR.th.rotation.x = -0.5 * dn; lR.kn.rotation.x = 0.95 * dn;
-
     renderer.render(scene, camera);
   };
 }
 
-let robotFrame, dancerFrame;
-try { robotFrame = initRobot(); dancerFrame = initDancer(); }
+let dancerFrame;
+try { dancerFrame = initDancer(); }
 catch (err) { document.documentElement.classList.add('no-3d'); console.error('3D эхлүүлж чадсангүй:', err); }
 
-if (robotFrame && dancerFrame) {
+if (dancerFrame) {
   let prev = performance.now(); const start = prev;
   const loop = (now) => {
     // The first frame timestamp can be earlier than start, so never go negative
     const dt = clamp((now - prev) / 1000, 0, 0.05); prev = now;
     const t = Math.max(0, (now - start) / 1000);
-    robotFrame(t, dt); dancerFrame(t, dt);
+    dancerFrame(t, dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
