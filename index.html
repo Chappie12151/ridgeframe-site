@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #090717;
@@ -55,6 +55,13 @@
   .brand svg { width: 2.1rem; height: 2.1rem; flex: none; overflow: visible; filter: drop-shadow(0 0 6px rgba(138, 91, 255, 0.75)); }
   .brand path { fill: none; stroke: url(#logoLight); stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: logo-draw 1.3s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
   .brand path + path { animation-duration: 0.35s; animation-delay: 1.05s; }
+  /* Small, bigger, biggest: the same mark, growing */
+  .rise { display: inline-flex; align-items: flex-end; gap: 0.3rem; margin-left: 0.1rem; }
+  .brand .rise path { animation: none; stroke-dasharray: none; stroke-width: 14; }
+  .rise svg { width: 0.62rem; height: 0.62rem; animation: rise-in 0.5s 1.4s backwards; }
+  .rise svg:nth-child(2) { width: 0.95rem; height: 0.95rem; animation-delay: 1.6s; }
+  .rise svg:nth-child(3) { width: 1.4rem; height: 1.4rem; animation-delay: 1.8s; }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.5); } }
   @keyframes logo-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
   .nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
   .nav li a { text-decoration: none; color: var(--fog-dim); font-size: 0.95rem; transition: color .2s; }
@@ -139,7 +146,7 @@
   /* ---------- Hologram ---------- */
   .holo { position: absolute; inset: 0; z-index: 1; }
   .holo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .holo-bar { position: absolute; right: 25%; bottom: 1.4rem; transform: translateX(50%); display: flex; gap: 0.5rem; }
+  .holo-bar { position: absolute; right: 36%; bottom: 1.4rem; transform: translateX(50%); display: flex; gap: 0.5rem; }
   .holo button {
     height: 44px; min-width: 44px; border-radius: 22px;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -150,6 +157,20 @@
   .holo-bar button[aria-pressed="true"] { color: #fff; border-color: var(--pink); background: rgba(120, 18, 80, 0.75); }
   .holo-bar i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
   .holo-bar #pause i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
+  /* The lit board beside Yui. Its light is what draws her: the fog shader reads this element's position. */
+  .board {
+    position: absolute; z-index: 1; left: 78%; top: clamp(5.5rem, 15%, 9rem); width: min(20%, 320px); padding: clamp(1rem, 2.6vh, 1.7rem) clamp(0.8rem, 1.3vw, 1.4rem);
+    border: 2px solid #d9fbff; border-radius: 18px; transform: perspective(900px) rotateY(-13deg); transform-origin: 100% 50%;
+    background: repeating-linear-gradient(0deg, rgba(77, 232, 255, 0.07) 0 1px, transparent 1px 4px), linear-gradient(200deg, rgba(24, 96, 140, 0.86), rgba(40, 24, 110, 0.9) 55%, rgba(104, 22, 92, 0.86));
+    box-shadow: 0 0 14px rgba(77, 232, 255, 0.95), 0 0 60px rgba(77, 160, 255, 0.55), inset 0 0 34px rgba(120, 220, 255, 0.4);
+    animation: board-on 1.1s 0.3s backwards;
+  }
+  @keyframes board-on { 0%, 18%, 34% { opacity: 0.05; } 10%, 26% { opacity: 0.7; } 100% { opacity: 1; } }
+  .board h2 { margin: 0; font: 800 clamp(2.4rem, 4.4vw, 4.2rem)/1 var(--display); letter-spacing: 0.01em; color: #fff; text-shadow: 0 0 10px #4de8ff, 0 0 34px rgba(77, 232, 255, 0.9); }
+  .board p { margin: 0; max-width: none; font-family: "Comfortaa", var(--body); color: #fff; }
+  .board .role { margin-top: 0.7rem; font-size: clamp(0.72rem, 0.95vw, 0.95rem); font-weight: 700; color: #b9f6ff; }
+  .board .verse { margin-top: clamp(0.8rem, 2.4vh, 1.5rem); font-size: clamp(0.8rem, 1.1vw, 1.15rem); font-weight: 700; line-height: 1.5; text-shadow: 0 0 12px rgba(150, 120, 255, 0.95); }
+  .board .verse span { display: block; } .board .verse span + span { margin-top: 0.4em; }
   .holo-bar { flex-wrap: wrap-reverse; justify-content: center; width: 172px; }
   .volume { display: flex; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; height: 44px; }
   .volume svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -168,7 +189,6 @@
   .song p { margin: 0.6rem; font-size: 0.85rem; }
 
   .no-3d .holo { display: none; }
-  @media (max-width: 1100px) and (min-width: 761px) { .song { right: calc(25% + 110px); } }
 
   @media (max-width: 760px) {
     .nav ul { gap: 0.9rem; }
@@ -176,19 +196,29 @@
     .brand { font-size: 0.9rem; }
     .nav li:nth-child(2) { display: none; }
     .hero { align-items: end; }
-    .hero-copy { padding-block: 64svh 3rem; }
+    .hero-copy { padding-block: max(64svh, 440px) 3rem; }
     .hero p { font-size: 1.05rem; }
     .work li { grid-template-columns: 1fr; }
-    .holo { inset: 0 0 auto 0; height: 64svh; }
+    .holo { inset: 0 0 auto 0; height: max(64svh, 440px); }
     .holo-bar { right: 50%; bottom: 0.6rem; }
     .holo-bar { flex-wrap: nowrap; width: max-content; }
+    .board { left: auto; right: 0.8rem; top: 5.2rem; width: 38%; padding: 0.9rem 0.75rem; border-radius: 14px; }
+    .board h2 { font-size: 2.1rem; } .board .role { font-size: 0.7rem; } .board .verse { font-size: 0.8rem; line-height: 1.4; }
+    .brand { gap: 0.4rem; } .brand > svg { width: 1.8rem; height: 1.8rem; } .rise { gap: 0.15rem; margin-left: 0; }
+    .rise svg { width: 0.45rem; height: 0.45rem; } .rise svg:nth-child(2) { width: 0.65rem; height: 0.65rem; } .rise svg:nth-child(3) { width: 0.9rem; height: 0.9rem; }
     .volume { width: auto; } .volume input { width: 84px; }
     .song, .song:not(.on) { position: static; visibility: visible; opacity: 1; margin-block: 1rem; }
   }
+  @media (max-width: 760px) and (max-height: 720px), (max-width: 370px) {
+    .board { top: 4.6rem; padding: 0.7rem 0.6rem; } .board h2 { font-size: 1.8rem; } .board .role { margin-top: 0.4rem; font-size: 0.66rem; }
+    .board .verse { margin-top: 0.6rem; font-size: 0.7rem; line-height: 1.35; }
+  }
+  @media (max-width: 370px) { .nav ul { gap: 0.6rem; } .nav li a { font-size: 0.72rem; } }
+  @media (min-width: 761px) and (max-height: 720px) { .holo-bar { flex-wrap: nowrap; width: max-content; } .volume { width: auto; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .work li::before, .btn, .work h3 { transition: none; }
-    .brand path, #sound.off { animation: none; }
+    .brand path, .rise svg, .board, #sound.off { animation: none; }
   }
 </style>
 <link rel="preload" as="fetch" crossorigin href="models/yui.glb">
@@ -210,7 +240,8 @@
         <defs><linearGradient id="logoLight" gradientUnits="userSpaceOnUse" x1="10" y1="92" x2="88" y2="12"><stop offset="0" stop-color="#ff3ea5"/><stop offset=".48" stop-color="#8a5bff"/><stop offset="1" stop-color="#4de8ff"/></linearGradient></defs>
         <path pathLength="1" d="M13.5 88V32.5Q13.5 13.5 32.5 13.5H67Q86.5 13.5 86.5 33Q86.5 52 67 52H57L35.5 88"/>
         <path pathLength="1" d="M57 52L82.5 88"/>
-      </svg>Ridgeframe</a>
+      </svg>Ridgeframe
+      <span class="rise" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M13.5 88V32.5Q13.5 13.5 32.5 13.5H67Q86.5 13.5 86.5 33Q86.5 52 67 52H57L35.5 88M57 52L82.5 88"/></svg><svg viewBox="0 0 100 100"><path d="M13.5 88V32.5Q13.5 13.5 32.5 13.5H67Q86.5 13.5 86.5 33Q86.5 52 67 52H57L35.5 88M57 52L82.5 88"/></svg><svg viewBox="0 0 100 100"><path d="M13.5 88V32.5Q13.5 13.5 32.5 13.5H67Q86.5 13.5 86.5 33Q86.5 52 67 52H57L35.5 88M57 52L82.5 88"/></svg></span></a>
     <ul>
       <li><a href="#work">Чиглэл</a></li>
       <li><a href="#next">AI бүтээгдэхүүн</a></li>
@@ -219,6 +250,11 @@
   </nav>
 
   <div class="holo" id="holo">
+    <aside class="board" id="board">
+      <h2>Yui</h2>
+      <p class="role">Ridgeframe багийн гишүүн</p>
+      <p class="verse"><span>Гэрлээс төрсөн бүжигчин,</span> <span>Гэгээн ирээдүйн элч.</span> <span>Бидний багийн нэгэн,</span> <span>Бүтээх хүслийн дүрслэл.</span></p>
+    </aside>
     <canvas id="dancer" aria-hidden="true"></canvas>
     <div class="holo-bar">
       <button type="button" id="play" aria-pressed="false"><i aria-hidden="true"></i>Play</button>
@@ -302,7 +338,7 @@ addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 
 /* ================= Song (official YouTube player) ================= */
 const BEATS = 64;                              // length of the dance clip
 const song = (() => {
-  const VIDEO = 'HZK38maunm0', BPM = 111.56, AUTO_START = 5;      // seconds a visitor gets to read the headline first
+  const VIDEO = 'HZK38maunm0', BPM = 111.56, AUTO_START = 3;      // seconds a visitor gets to read the headline first
   // Seconds from the start of the video to the first beat. Try other values with ?beat=0.25
   const FIRST_BEAT = Number(new URLSearchParams(location.search).get('beat') ?? 0.1) || 0;
   const $ = (id) => document.getElementById(id), play = $('play'), pause = $('pause'), card = $('songCard'), sound = $('sound'), volume = $('volume');
@@ -398,7 +434,7 @@ const song = (() => {
 
 /* ================= Hologram dancer, projected into fog ================= */
 function initDancer() {
-  const canvas = document.getElementById('dancer');
+  const canvas = document.getElementById('dancer'), board = document.getElementById('board');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true });
   const light = innerWidth <= 760;            // phones get a lighter version
   renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.5 : 1.75));
@@ -488,17 +524,17 @@ function initDancer() {
       gl_FragColor = c / w; }`);
   const fog = pass({
     uTex: { value: sharp.texture }, uGlow: { value: glowA.texture }, uTime: time, uBeat: beat, uReveal: reveal,
-    uFoot: { value: 0 }, uLamp: { value: new THREE.Vector2() }, uAspect: { value: 1 }, uUnit: { value: 1 },
+    uFoot: { value: 0 }, uCentre: { value: 0 }, uBoard: { value: new THREE.Vector4() }, uAspect: { value: 1 }, uUnit: { value: 1 },
   }, /* glsl */`
     uniform sampler2D uTex; uniform sampler2D uGlow; uniform float uTime; uniform float uBeat; uniform float uReveal;
-    uniform float uFoot; uniform vec2 uLamp; uniform float uAspect; uniform float uUnit; varying vec2 vUv;
+    uniform float uFoot; uniform float uCentre; uniform vec4 uBoard; uniform float uAspect; uniform float uUnit; varying vec2 vUv;
     float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
     float smoke(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
     void main(){
       // World-like units: 1.0 is one figure height, measured from the floor under the dancer
-      vec2 p = vec2((vUv.x - uLamp.x) * uAspect, vUv.y - uFoot) / uUnit;
+      vec2 p = vec2((vUv.x - uCentre) * uAspect, vUv.y - uFoot) / uUnit;
       vec2 drift = vec2(uTime * 0.05, -uTime * 0.16);
       float warp = smoke(p * 1.6 + drift.yx);
       float s1 = smoke(p * 2.3 + drift + warp * 1.4), s2 = smoke(p * 6.0 + drift * 2.2 - warp);
@@ -514,13 +550,18 @@ function initDancer() {
       vec3 col = lit / (1.0 + max(lit.r, max(lit.g, lit.b)) * 0.28);   // keep white cloth from burning out
       col += halo.rgb * (0.2 + 0.5 * wisps) * (1.0 - img.a * 0.65) + halo.a * vec3(0.02, 0.16, 0.34) * wisps * 1.3 * (1.0 - img.a * 0.6);
 
-      // Projector behind them: small hard lamp, soft flare, and a fan of light in the smoke
-      vec2 q = vec2(p.x, p.y - (uLamp.y - uFoot) / uUnit); float d = length(q);
+      // The board beside her is the light source: a glow around it, and shafts that leave its edge and spread over her.
+      // uBoard is left, bottom, right, top in the same units as p.
       float free = 1.0 - img.a;
-      float lamp = smoothstep(0.032, 0.02, d) * 1.1 + 0.0035 / (d * d + 0.004) + smoothstep(0.004, 0.0, abs(d - 0.047)) * 0.35;
-      float fan = smoothstep(0.62, 0.0, abs(q.x) / (0.25 - q.y * 0.85 + 0.001)) * smoothstep(0.16, -0.05, q.y) * smoothstep(-1.4, 0.0, q.y);
-      col += vec3(0.62, 0.86, 1.0) * lamp * free * (0.8 + uBeat * 0.35) * uReveal;
-      col += vec3(0.05, 0.22, 0.42) * max(fan, 0.0) * wisps * 0.55 * free * uReveal;
+      vec2 mid = (uBoard.xy + uBoard.zw) * 0.5, size = (uBoard.zw - uBoard.xy) * 0.5;
+      vec2 away = abs(p - mid) - size; float d = length(max(away, 0.0));
+      col += vec3(0.16, 0.42, 0.72) * exp(-d * 6.0) * (0.45 + wisps * 0.5) * (0.8 + uBeat * 0.4) * free * uReveal;
+      float along = clamp((uBoard.x - p.x) / (uBoard.x + 0.55), 0.0, 1.3);
+      float low = mix(uBoard.y, -0.05, along), high = mix(uBoard.w, 1.12, along), ray = (p.y - low) / (high - low);
+      float shafts = 0.45 + 0.75 * smoothstep(0.35, 0.75, noise(vec2(ray * 9.0, uTime * 0.25)));
+      float beam = step(p.x, uBoard.x) * smoothstep(0.0, 0.16, ray) * smoothstep(1.0, 0.84, ray) * smoothstep(1.3, 0.1, along);
+      col += vec3(0.12, 0.34, 0.6) * beam * shafts * (0.35 + wisps * 0.75) * (0.75 + uBeat * 0.4) * free * uReveal;
+      col += lit * vec3(0.25, 0.5, 0.6) * smoothstep(-0.25, 0.25, p.x) * uReveal;      // the side facing the board catches more light
 
       // Smoke pooled on the floor, lit by the figures, with a faint reflection
       float below = -p.y;
@@ -542,20 +583,23 @@ function initDancer() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // Wide screens: she stands in the right half, beside the headline. Phones: centred above it.
-    const narrow = innerWidth <= 760, half = narrow ? w : w / 2;
-    const dist = Math.max(5.3, 2.25 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (half / h)));
+    // Headline, Yui, board from left to right. Phones: Yui and the board share the stage above the headline.
+    const narrow = innerWidth <= 760, centre = narrow ? 0.34 : 0.64, room = w * (narrow ? 0.66 : 0.38);
+    const dist = Math.max(5.3, 1.75 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (room / h)));
     camera.position.set(0, 1.05, dist); camera.lookAt(0, narrow ? 0.93 : 0.88, 0);
-    if (narrow) camera.clearViewOffset(); else camera.setViewOffset(w, h, -w * 0.25, 0, w, h);
+    camera.setViewOffset(w, h, -w * (centre - 0.5), 0, w, h);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const pr = renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
     sharp.setSize(W, H);
     glowA.setSize(Math.ceil(W / 5), Math.ceil(H / 5)); glowB.setSize(Math.ceil(W / 5), Math.ceil(H / 5));
     const foot = new THREE.Vector3(0, 0, 0).project(camera), top = new THREE.Vector3(0, 1.72, 0).project(camera), u = fog.uniforms;
     u.uFoot.value = foot.y * 0.5 + 0.5; u.uUnit.value = (top.y - foot.y) / 2; u.uAspect.value = w / h;
-    u.uLamp.value.set(foot.x * 0.5 + 0.5, u.uFoot.value + u.uUnit.value * 1.14);
+    u.uCentre.value = foot.x * 0.5 + 0.5;
+    const b = board.getBoundingClientRect(), c = canvas.getBoundingClientRect(), k = 1 / (h * u.uUnit.value);
+    const x = (px) => (px - c.left - u.uCentre.value * w) * k, y = (py) => (h - (py - c.top) - u.uFoot.value * h) * k;
+    u.uBoard.value.set(x(b.left), y(b.bottom), x(b.right), y(b.top));
   }
-  new ResizeObserver(resize).observe(canvas); resize();
+  const watch = new ResizeObserver(resize); watch.observe(canvas); watch.observe(board); resize();
 
   const draw = (material, out) => { quad.material = material; renderer.setRenderTarget(out); renderer.render(quad, quadCam); };
   const blurPass = (from, to, x, y) => { blur.uniforms.uTex.value = from.texture; blur.uniforms.uStep.value.set(x, y); draw(blur, to); };
@@ -580,7 +624,7 @@ function initDancer() {
       dancer.mixer.setTime(b % BEATS);
       beat.value = song.playing ? Math.pow(1 - (b % 1), 3) : 0;
       if (!reduce) {
-        dancer.body.rotation.y += (clamp(pointer.x - 0.4, -1, 1) * 0.2 - dancer.body.rotation.y) * k;
+        dancer.body.rotation.y += (clamp(pointer.x - 0.28, -1, 1) * 0.2 - dancer.body.rotation.y) * k;
         for (const m of blinkers) m.morphTargetInfluences[0] = Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.09);
       }
     }
