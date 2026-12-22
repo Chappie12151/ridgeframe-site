@@ -238,12 +238,22 @@
   .send .pick:hover, .send .pick:focus-within { background: rgba(77, 232, 255, 0.12); border-color: #fff; } .send.has .pick { border-style: solid; border-color: #ffc46b; }
   .send .pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .send .pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .send .pick svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #8fefff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .send input[type="email"] { width: 100%; height: 44px; padding: 0 0.8rem; font: 400 1rem var(--body); color: #fff; background: rgba(9, 7, 23, 0.6); border: 1px solid rgba(150, 236, 255, 0.55); border-radius: 10px; }
-  .send input::placeholder { color: #a9b6dd; } .send input[type="email"]:focus { outline: 2px solid var(--holo); outline-offset: 1px; }
+  .send .who input { width: 100%; height: 44px; padding: 0 0.8rem; font: 400 1rem var(--body); color: #fff; background: rgba(9, 7, 23, 0.6); border: 1px solid rgba(150, 236, 255, 0.55); border-radius: 10px; }
+  .send input::placeholder { color: #a9b6dd; } .send .who input:focus { outline: 2px solid var(--holo); outline-offset: 1px; }
   .hero .send p { margin: 0; max-width: none; font-size: 0.82rem; line-height: 1.35; color: #c9d3f3; } .hero .send p.bad { color: #ffb3c9; }
+  .send .who { display: grid; grid-template-columns: 2fr 3fr; gap: 0.55rem; }
   .send .row { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; }
   .send button, .again { min-height: 44px; padding: 0 1.1rem; border-radius: 10px; cursor: pointer; font: 600 1rem var(--body); color: var(--fog); background: rgba(9, 7, 23, 0.55); border: 1px solid rgba(150, 236, 255, 0.45); }
   .send button[type="submit"] { color: #241300; background: #ffc46b; border-color: #ffc46b; } .send button[type="submit"]:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.75); } .send button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  /* The sample project: a window beside the form that she turns into a sheet of paper */
+  .sample { position: absolute; z-index: 5; width: 200px; padding: 0.8rem 0.95rem; text-align: left; cursor: pointer; color: #fff; font: inherit; border: 2px solid var(--holo); border-radius: 4px 18px 4px 18px; visibility: hidden; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(77, 232, 255, 0.07) 0 1px, transparent 1px 4px), linear-gradient(170deg, rgba(20, 70, 120, 0.88), rgba(34, 20, 92, 0.9)); box-shadow: 0 0 26px rgba(77, 232, 255, 0.45), inset 0 0 22px rgba(120, 220, 255, 0.18); transition: opacity 0.45s 0.25s, visibility 0s 0.7s, box-shadow 0.25s; }
+  .sample.open { visibility: visible; opacity: 1; transition: opacity 0.45s 0.25s, box-shadow 0.25s; } .sample.busy { pointer-events: none; }
+  .sample:hover, .sample:focus-visible { box-shadow: 0 0 40px rgba(77, 232, 255, 0.75), inset 0 0 26px rgba(120, 220, 255, 0.3); }
+  .sample b { display: block; font: 600 1rem/1.25 var(--display); } .sample small { display: block; margin-top: 0.3rem; font: 400 0.88rem/1.35 var(--body); color: #c4d9f5; }
+  .gift { position: absolute; z-index: 5; left: 50%; bottom: 8.7rem; transform: translateX(-50%); display: flex; gap: 0.6rem; visibility: hidden; opacity: 0; transition: opacity 0.4s; } .gift.open { visibility: visible; opacity: 1; }
+  .gift > * { min-height: 46px; padding: 0 1.2rem; display: grid; place-items: center; border-radius: 10px; cursor: pointer; font: 600 1rem var(--body); text-decoration: none; white-space: nowrap; }
+  .gift button { color: var(--fog); background: rgba(20, 40, 90, 0.88); border: 1px solid rgba(150, 236, 255, 0.45); } .gift a { color: #241300; background: #ffc46b; border: 1px solid #ffc46b; } .gift a:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.75); }
   .again { position: absolute; z-index: 5; left: 50%; bottom: 7.4rem; transform: translateX(-50%); min-width: 9rem; background: rgba(20, 40, 90, 0.88); border-color: #ffc46b; visibility: hidden; opacity: 0; transition: opacity 0.4s; }
   .again.open { visibility: visible; opacity: 1; } .again:hover { box-shadow: 0 0 24px rgba(255, 190, 100, 0.6); }
 
@@ -259,14 +269,16 @@
   @media (max-width: 760px) {
     .send { left: 50%; top: calc(max(54svh, 330px) - 0.6rem); padding: 0.75rem 0.8rem; gap: 0.5rem; }
     .brand .ghost svg:first-child { width: 2.3rem; height: 2.3rem; }
-    .song { transition: opacity 0.4s, visibility 0.4s; } .hero[data-act="ask"] .song, .hero[data-act="read"] .song { opacity: 0; visibility: hidden; }
+    .song { transition: opacity 0.4s, visibility 0.4s; } .hero[data-act="ask"] .song, .hero[data-act="read"] .song, .hero[data-act="magic"] .song { opacity: 0; visibility: hidden; }
     .hero[data-act="ask"] .say { top: auto; bottom: 0.7rem; } .hero[data-act="ask"] .say .en { font-size: 0.92rem; } .hero[data-act="ask"] .say .mn { font-size: 0.86rem; line-height: 1.35; }
-    .hero[data-act="read"] .say { top: calc(max(54svh, 330px) + 1rem); } .again { bottom: 5.5rem; }
+    .hero[data-act="read"] .say, .hero[data-act="magic"] .say { top: calc(max(54svh, 330px) + 1rem); } .again, .gift { bottom: 5.5rem; }
+    .send .who input { padding: 0 0.6rem; }
+    .sample { right: 0.7rem; top: 4.4rem; width: 8.1rem; padding: 0.55rem 0.65rem; } .sample b { font-size: 0.82rem; } .sample small { display: none; }
   }
   @media (max-width: 760px) and (max-height: 660px) { .send { top: calc(max(54svh, 330px) - 1.2rem); gap: 0.4rem; padding: 0.6rem 0.7rem; } .hero[data-act="ask"] .say { bottom: 0.4rem; gap: 0.15rem; } }
-  @media (min-width: 1001px) and (max-width: 1180px) { .say { bottom: 7rem; } .again { bottom: 11.5rem; } }
-  @media (min-width: 761px) and (max-width: 1000px) { .again { bottom: 11.5rem; } }
-  @media (prefers-reduced-motion: reduce) { .brand, .brand .ghost, .choices #sendProject.hit { animation: none; } .send, .choices button { transition: none; } }
+  @media (min-width: 1001px) and (max-width: 1180px) { .say { bottom: 7rem; } .again, .gift { bottom: 11.5rem; } }
+  @media (min-width: 761px) and (max-width: 1000px) { .again, .gift { bottom: 11.5rem; } .sample { width: 176px; } }
+  @media (prefers-reduced-motion: reduce) { .brand, .brand .ghost, .choices #sendProject.hit { animation: none; } .send, .sample, .gift, .choices button { transition: none; } }
 
   @media (min-width: 761px) and (max-width: 1000px) { .say { bottom: 7rem; } .hero h1, .hero .hero-copy > p { max-width: 23rem; } }
   @media (max-width: 760px) and (max-height: 660px) { .hero .choices { gap: 0.4rem 0.55rem; } .hero .choices li button { min-height: 44px !important; padding-block: 0.2rem; } }
@@ -304,7 +316,7 @@
     .brand > svg:first-child path, .board, .hint::after, .hero.lit .melts, .hero.back .melts, .choices.open button { animation: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="models/yui.glb?v=3">
+<link rel="preload" as="fetch" crossorigin href="models/yui.glb?v=4">
 <script type="importmap">
 {
   "imports": {
@@ -359,11 +371,13 @@
 
   <form class="send" id="sendForm" novalidate aria-label="Төсөл илгээх">
     <div class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span id="sendPicked">Файлаа сонгох</span><input type="file" id="sendFile" aria-label="Төслийн файл" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"></div>
-    <input type="email" id="sendMail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл хаяг" autocomplete="email" inputmode="email">
+    <div class="who"><input type="text" id="sendName" aria-label="Таны нэр" placeholder="Таны нэр" autocomplete="name" maxlength="60"><input type="email" id="sendMail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл" autocomplete="email" inputmode="email"></div>
     <p id="sendNote" role="status"></p>
     <div class="row"><button type="button" id="sendBack">Буцах</button><button type="submit" id="sendDone">Болсон</button></div>
   </form>
   <button type="button" class="again" id="again">Буцах</button>
+  <button type="button" class="sample" id="sample"><b>Загвар төсөл авах</b><small>Даалгавар, шаардлагатай танилцах</small></button>
+  <div class="gift" id="gift"><button type="button" id="giftBack">Буцах</button><a id="giftTake" href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx">Татаж авах</a></div>
 
   <div class="say" id="say" aria-live="polite">
     <p class="en" lang="en"><span></span></p>
@@ -548,10 +562,11 @@ const song = (() => {
 })();
 
 /* ================= The scene: scroll once, everything becomes light and Yui speaks ================= */
-const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":4.72,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your email here, too.","Мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U8U9U7U4U6U9U8U7U7U8U5U2U2A0A7A6A4A4A4A4A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U7A9A8A8A4A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U5O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U2U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6U9U9U7U5A9A9A9U6U3O2A4U6U4I4U6U7U7U7O6A6A5A5A5A2A0I2U5U5U4U3U3A0O3A5A3U5U6U5U4U3A2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
+const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":5.11,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your name and email here, too.","Нэр, мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U9U9U7U4U6U9U8U7U8U8U5U2U2A0A7A6A4A5A4A5A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U8A9A9A8A5A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U6O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U3U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6O9U8U6A9A9A8O4A2U4U7U8U8O7O6O6O5O6U6U4A3A5U6I3U2U5U8U8U8U7O6A5A5A5A4A2A0I2U4I4O3O3U2A0A0O2A7A4U4U6U5U3U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"magic":{"long":9.46,"lines":[[0.02,"Okay! Now, watch closely.","За! Одоо сайн хараарай."],[2.63,"Abracadabra!","Абракадабра!"],[4.63,"Here you go! Everything you need is inside.","Май! Хэрэгтэй мэдээлэл бүгд дотор нь бий."],[7.48,"When you’re done, come back and give it to me.","Дуусаад буцаж ирээд надад өгөөрэй."]],"mouth":"A0A6O9U9O9U5U2I3A2U6I7U6U6U5U3A0A0A0U4U7A7O6A6A7O6U4U5A7A8O5A0A4A4A0A2A3U7U6U5U4U4I2U4U3I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A4O7O7O8A9U4U7U7U2I2U7U8U4U7A6A5O7A7O2U4O4A4A3U3A3A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0I2I2U5U8U9U7U6U6U7U5U2A3U8A7A6A5A4A4O4U3A0A0A0A0A0A0A0A0A7A8A9A3O3U7U6A0A0U7U7U8U7U7U7U7U6U7U7U6U7U3U4U5U3U4U5U4U5U4O4A4A4O4A7O5O4A4A3A2A2I2U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0U4U9U9U8U8U8U4O4O8A8O6A7A7O5U5U5U4A0A0A0A0A0A0I2A3O7A8U8U9U5O7A8A7A7A5A3A0A2U5U6U5U2U6U8U3U5U4A0I7A3U4U4I2I2I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
 const HELLO = 5.2;                                               // second of the "Talk" clip at which she starts speaking
 const TALK = { stop: 1.9, open: 12.1, wait: 16, loop: 8 };   // stop: the dance gives way to "Talk"; the last seconds of the clip repeat
 const ASK = { tap: 1.12, give: 2.3, form: 2.9, wait: 3.2, loop: 8 }, READ = { look: 0.7, up: 3.74 }, BACK = 1.7;
+const MAGIC = { say: 0.3, tap: 2, over: 3.15, burst: 4.3, hold: 5.35, wait: 6.4, loop: 8 };   // she taps the window, it turns to mist over her palm, and the mist to paper
 /* Where a submitted project goes: the company's own Google script, which mails the file to the owner and answers { ok }.
    If this is empty nothing can be sent, and the form says so. ?demo plays the whole scene without sending. */
 const SEND_TO = 'https://script.google.com/macros/s/AKfycbzTeEspLqj4o-16qxSoselhToGZXUDkPU4Z3v60hXjA31ot3xDn2TKg3-tBnq7wjw1zSw/exec';
@@ -559,9 +574,9 @@ const DEMO = new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
 const stage = (() => {
   const $ = (id) => document.getElementById(id), root = document.documentElement, hero = $('top'), say = $('say'), choices = $('choices');
   const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
-  const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject');
+  const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject'), who = $('sendName'), sample = $('sample'), gift = $('gift'), take = $('giftTake');
   // phase: dance or talk. act: what she is doing within talk (null while she waits), at: seconds since that began
-  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null };
+  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null, taken: 0 };
 
   /* Nothing moves the page while the scene plays; it is released once she stands and waits */
   const lock = (on) => root.classList.toggle('held', on);
@@ -570,7 +585,7 @@ const stage = (() => {
 
   // Her voice. A browser may refuse sound before the first tap; the subtitles and her lips carry on, and that tap brings the voice.
   let ctx = null, source = null; const clips = {};
-  const load = (name) => clips[name] ??= fetch(`voice/${name === 'hello' ? 'yui-hello' : name}.mp3?v=2`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
+  const load = (name) => clips[name] ??= fetch(`voice/${name === 'hello' ? 'yui-hello' : name}.mp3?v=3`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
   const wake = () => {
     try { ctx ??= new AudioContext(); } catch { return; }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -657,16 +672,26 @@ const stage = (() => {
   // Screen spots over the hero, kept up to date by the dancer: her fingertip and her palms
   s.finger = null; s.palms = null;
   const spot = (x, y) => { const b = first.getBoundingClientRect(); return [x - b.left - b.width / 2, y - b.top - b.height / 2]; };
-  let glide = null;
+  let glide = null, drift = null;
+  const lure = () => {                                             // the sample window comes to her other fingertip
+    const h = hero.getBoundingClientRect(), b = sample.getBoundingClientRect(), p = s.finger2 ?? [h.width * 0.7, h.height * 0.35];
+    const x = h.left + Math.min(h.width - b.width / 2 - 8, p[0] + b.width * 0.42) - b.left - b.width / 2, y = h.top + p[1] - b.top - b.height / 2;
+    s.pull = [x, y]; drift = sample.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px)` }], { duration: reduce ? 1 : 1300, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+  };
+  const melt = () => {                                             // ...and shrinks into a wisp of mist there
+    const [x, y] = s.pull, b = sample.offsetWidth, h = hero.getBoundingClientRect(), r = sample.getBoundingClientRect(), p = s.finger2 ?? [0, 0], dx = h.left + p[0] - r.left - b / 2;
+    drift = sample.animate([{ transform: `translate(${x}px, ${y}px)`, filter: 'brightness(2.6)', opacity: 1 }, { transform: `translate(${x + dx}px, ${y}px) scale(0.05)`, filter: 'brightness(2) blur(9px)', opacity: 0 }], { duration: reduce ? 1 : 620, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'forwards' });
+  };
   const summon = () => {
     const h = hero.getBoundingClientRect(), p = s.finger ?? [h.width * 0.3, h.height * 0.35], half = first.offsetWidth / 2;
     const [x, y] = spot(h.left + Math.max(half * 0.92 + 8, p[0] - half * 0.42), h.top + p[1]);
     glide = first.animate([{ transform: getComputedStyle(first).transform }, { transform: `translate(${x}px, ${y}px) scale(0.92)` }], { duration: reduce ? 1 : 900, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
   };
   const place = () => {                                           // the form floats just above her hands; on phones it takes the place of the options
-    if (innerWidth <= 760) { form.style.top = form.style.left = ''; return; }
+    if (innerWidth <= 760) { form.style.top = form.style.left = sample.style.top = sample.style.left = ''; return; }
     const h = hero.clientHeight, p = s.palms ?? [hero.clientWidth / 2, h * 0.52];
     form.style.left = p[0] + 'px'; form.style.top = Math.min(h - form.offsetHeight - 120, Math.max(110, p[1] - form.offsetHeight - 6)) + 'px';
+    sample.style.left = Math.min(hero.clientWidth - sample.offsetWidth - 12, p[0] + form.offsetWidth / 2 + 26) + 'px'; sample.style.top = parseFloat(form.style.top) + 14 + 'px';
   };
   const ready = () => SEND_TO || DEMO;
   const tell = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
@@ -680,12 +705,15 @@ const stage = (() => {
   file.addEventListener('change', () => accept(file.files[0]));
   form.addEventListener('dragover', (e) => e.preventDefault());
   form.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) { file.files = e.dataTransfer.files; accept(file.files[0]); } });
+  // The visitor's name travels in front of the file name, so it shows in the subject of the mail and on the file itself
+  const titled = (name, f) => { const dot = f.lastIndexOf('.'); return `${name.trim().replace(/[\s\/\\:*?"<>|]+/g, ' ').slice(0, 60)} - ${f.slice(0, dot).slice(0, 70)}${f.slice(dot)}`; };
   let sending = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (sending || s.act !== 'ask' || !ready()) return;
     const f = file.files[0];
     if (!f) { tell('Эхлээд файлаа сонгоно уу.', true); file.focus(); return; }
     if (!accept(f)) return;
+    if (!who.value.trim()) { tell('Нэрээ бичнэ үү.', true); who.focus(); return; }
     if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { tell('Хариу авах мэйл хаягаа зөв бичнэ үү.', true); mail.focus(); return; }
     sending = done.disabled = true; tell('Илгээж байна, түр хүлээнэ үү…');
     try {
@@ -694,33 +722,46 @@ const stage = (() => {
         // Plain text keeps this a simple request, which the Google script can answer from another site
         const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 120000);
         try {
-          const r = await fetch(SEND_TO, { method: 'POST', body: JSON.stringify({ email: mail.value.trim(), name: f.name, data }), signal: stop.signal });
+          const r = await fetch(SEND_TO, { method: 'POST', body: JSON.stringify({ email: mail.value.trim(), name: titled(who.value, f.name), data }), signal: stop.signal });
           if (!(await r.json()).ok) throw new Error('refused');
         } finally { clearTimeout(timer); }
       }
       if (s.act !== 'ask') return;
-      s.onPaper?.(f.name, mail.value.trim()); form.classList.remove('open'); document.activeElement?.blur(); act('read');
+      s.onPaper?.([f.name], `${who.value.trim()}, ${mail.value.trim()}`); form.classList.remove('open'); sample.classList.remove('open'); document.activeElement?.blur(); act('read');
     } catch { tell('Илгээж чадсангүй. Интернэтээ шалгаад дахин дарна уу.', true); }
     finally { sending = false; done.disabled = !ready(); }
   });
-  const home = () => { form.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
+  const home = () => { form.classList.remove('open'); sample.classList.remove('open'); gift.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
   leave.addEventListener('click', () => { if (s.act === 'ask' && !sending) home(); });
+  sample.addEventListener('click', () => {
+    if (s.act !== 'ask' || sending || !sample.classList.contains('open')) return;
+    s.taken = 0; s.paper = false; s.onPaper?.(['Төсөл бичигчийн', 'даалгавар'], 'Ridgeframe Systems ХХК'); sample.classList.add('busy'); form.classList.remove('open'); act('magic');
+  });
+  $('giftBack').addEventListener('click', () => { if (s.act === 'magic') home(); });
+  take.addEventListener('click', (e) => { if (s.act !== 'magic' || s.taken) { e.preventDefault(); return; } s.taken = s.at; gift.classList.remove('open'); });
   again.addEventListener('click', () => { if (s.act === 'read') home(); });
   const play = () => {
     if (s.act === 'ask') {
-      once('okay', 0.12, () => { load('give'); load('done'); load('next'); choices.classList.add('picked'); summon(); speak('ok'); });
+      once('okay', 0.12, () => { load('give'); load('magic'); load('done'); load('next'); choices.classList.add('picked'); summon(); speak('ok'); });
       once('tap', ASK.tap, () => { first.classList.add('hit'); choices.classList.add('gone'); });
       once('give', ASK.give, () => speak('give'));
-      once('form', ASK.form, () => { greet(); done.disabled = !ready(); form.classList.add('open'); place(); });
+      once('form', ASK.form, () => { greet(); done.disabled = !ready(); form.classList.add('open'); sample.classList.add('open'); place(); });
       if (s.did.form) place();
     } else if (s.act === 'read') {
       once('paper', 0.25, () => { s.paper = true; });
       once('talk', READ.look, () => speak('done'));
       once('end', READ.look + VOICES.done.long + 0.4, () => { again.classList.add('open'); again.focus({ preventScroll: true }); });
+    } else if (s.act === 'magic') {
+      once('say', MAGIC.say, () => speak('magic'));
+      once('lure', MAGIC.tap - 1.45, lure);
+      once('melt', MAGIC.tap, melt);
+      once('paper', MAGIC.burst, () => { s.paper = true; });
+      once('gift', MAGIC.say + VOICES.magic.lines[2][0] + 1.3, () => { gift.classList.add('open'); take.focus({ preventScroll: true }); });
+      if (s.taken && s.at > Math.max(s.taken + 1.5, MAGIC.say + VOICES.magic.long + 0.9)) home();
     } else if (s.act === 'back') {
       once('next', BACK - 0.35, () => speak('next'));
       once('open', BACK, () => {
-        glide?.cancel(); glide = null; form.reset(); accept(null); first.classList.remove('hit'); choices.classList.remove('picked', 'gone', 'open');
+        glide?.cancel(); drift?.cancel(); glide = drift = null; sample.classList.remove('busy'); form.reset(); accept(null); first.classList.remove('hit'); choices.classList.remove('picked', 'gone', 'open');
         void choices.offsetWidth; choices.classList.add('open'); s.clip = TALK.wait; act(null);
       });
     }
@@ -875,7 +916,7 @@ function initDancer() {
   const blinkers = [];
   let dancer = null, shownAt = 0;
   const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb?v=3').then((gltf) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb?v=4').then((gltf) => {
     const body = gltf.scene, skinned = [];
     body.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
     for (const mesh of skinned) {
@@ -891,7 +932,7 @@ function initDancer() {
     body.scale.setScalar(1.2);
     scene.add(body);
     const mixer = new THREE.AnimationMixer(body), clip = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)); a.play(); return a; };
-    dancer = { body, mixer, dance: clip('Dance'), Talk: clip('Talk'), Ask: clip('Ask'), Read: clip('Read'), Back: clip('Back'), bones: Object.fromEntries(['C_UpperChest', 'C_Neck', 'C_Head', 'L_Middle1', 'R_Middle1'].map((n) => [n.replace('C_', ''), body.getObjectByName('J_Bip_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
+    dancer = { body, mixer, dance: clip('Dance'), Talk: clip('Talk'), Ask: clip('Ask'), Read: clip('Read'), Back: clip('Back'), Magic: clip('Magic'), bones: Object.fromEntries(['C_UpperChest', 'C_Neck', 'C_Head', 'L_Middle1', 'R_Middle1'].map((n) => [n.replace('C_', ''), body.getObjectByName('J_Bip_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
   }).catch((e) => console.warn('Бүжигчний загвар ачаалагдсангүй:', e));
 
   /* The figures are drawn off screen, blurred for glow, then thrown onto drifting smoke. */
@@ -978,12 +1019,24 @@ function initDancer() {
         gl_FragColor = vec4(c * vec3(0.62, 0.8, 0.95) + vec3(0.2, 0.8, 1.0) * edge * 0.6 + vec3(1.0, 0.75, 0.35) * scan * 2.0, 1.0); }`,
   }));
   sheet.visible = false; sheet.frustumCulled = false; scene.add(sheet);
-  stage.onPaper = (name, from) => {
+  /* The mist between her hands: gathers at the window, circles over her palm, bursts into paper */
+  const MOTES = 260, seeds = new Float32Array(MOTES * 3).map(() => Math.random());
+  const mist = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(seeds, 3)), new THREE.ShaderMaterial({
+    uniforms: { uTime: time, uOn: { value: 0 }, uBurst: { value: 0 }, uAt: { value: new THREE.Vector3() }, uTail: { value: new THREE.Vector3() }, uH: { value: 800 } }, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uTime, uOn, uBurst, uH; uniform vec3 uAt, uTail; varying float vA; varying float vK;
+      void main(){ float a = position.x * 6.2832 + uTime * (2.2 + position.y * 3.0), r = (0.012 + 0.055 * position.z) * (0.4 + 0.6 * uOn) + uBurst * (0.1 + 0.2 * position.y);
+        vec3 p = mix(uAt, uTail, position.y * position.y) + vec3(cos(a) * r, (position.z - 0.5) * 0.09 * uOn + sin(a * 1.3) * r * 0.5 + uBurst * (position.z - 0.35) * 0.4, sin(a) * r);
+        vec4 m = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * m; float big = step(0.72, position.z);
+        gl_PointSize = uH * mix(0.012, 0.085, big) * (1.0 + uBurst * 0.8) / -m.z; vK = position.y; vA = uOn * mix(0.95, 0.13, big) * pow(1.0 - uBurst, 1.4); }`,
+    fragmentShader: `varying float vA; varying float vK; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0, a = pow(max(0.0, 1.0 - d), 1.6) * vA; if (a < 0.004) discard; gl_FragColor = vec4(mix(vec3(0.45, 0.93, 1.0), vec3(1.0, 0.78, 0.95), vK), a); }`,
+  }));
+  mist.visible = false; mist.frustumCulled = false; mist.renderOrder = 5; scene.add(mist);
+  stage.onPaper = (names, from) => {
     const g = sheetCanvas.getContext('2d'); g.fillStyle = '#f4fbff'; g.fillRect(0, 0, 420, 560);
     g.fillStyle = '#e64b92'; g.fillRect(36, 40, 70, 8); g.fillStyle = '#17204a'; g.font = '600 27px "Golos Text", sans-serif';
     const fit = (text, w) => { let t = text; while (t.length > 4 && g.measureText(t).width > w) t = t.slice(0, -2); return t === text ? t : t + '…'; };
-    g.fillText(fit(name, 330), 36, 92); g.font = '400 20px "Golos Text", sans-serif'; g.fillStyle = '#4b5a92'; g.fillText(fit(from, 335), 36, 126);
-    g.fillStyle = '#aebbdc'; for (let i = 0; i < 14; i++) g.fillRect(36, 166 + i * 25, i % 5 === 4 ? 190 : 330 + ((i * 37) % 18), 7);
+    const down = (names.length - 1) * 34; names.forEach((name, i) => g.fillText(fit(name, 330), 36, 92 + i * 34)); g.font = '400 20px "Golos Text", sans-serif'; g.fillStyle = '#4b5a92'; g.fillText(fit(from, 335), 36, 126 + down);
+    g.fillStyle = '#aebbdc'; for (let i = names.length - 1; i < 14; i++) g.fillRect(36, 170 + i * 25, i % 5 === 4 ? 190 : 330 + ((i * 37) % 18), 7);
     sheetMap.needsUpdate = true;
   };
 
@@ -1058,7 +1111,7 @@ function initDancer() {
     stage.onBack = () => dust?.start(-1);
   }
 
-  const parts = { Talk: 1, Ask: 0, Read: 0, Back: 0 }, palmL = new THREE.Vector3(); let sweet = 0;
+  const parts = { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0 }, palmL = new THREE.Vector3(); let sweet = 0, held = false;
   let pull = 0, coast = 0, lastBeat = 23;                              // pull: 0 the dance, 1 the "Talk" clip
   return function frame(t, dt) {
     if (!visible) return;
@@ -1066,7 +1119,7 @@ function initDancer() {
     const talking = stage.phase === 'talk', stopped = talking && (reduce || stage.since > TALK.stop);
     const ease = (v, to, sec) => reduce ? to : clamp(v + Math.sign(to - v) * dt / sec);
     zoom = ease(zoom, talking && (reduce || stage.since > 1.2) ? 1 : 0, 2.2); frameShot();
-    tray = ease(tray, (stage.act === 'ask' && stage.at > 1.5) || stage.act === 'read' ? 1 : 0, 1.3);
+    tray = ease(tray, (stage.act === 'ask' && stage.at > 1.5) || stage.act === 'read' || stage.act === 'magic' ? 1 : 0, 1.3);
     lamp.value = ease(lamp.value, talking ? 0 : 1, 0.7);
     pull = ease(pull, stopped ? 1 : 0, 0.95);
     const arriving = dust ? dust.step(dt) : 0; charge.value += (arriving * (0.8 + 0.2 * Math.sin(t * 23)) - charge.value) * (1 - Math.exp(-dt * 9));
@@ -1079,10 +1132,10 @@ function initDancer() {
       const b = lastBeat + coast, k = 1 - Math.exp(-dt * 4), w = smooth(pull), c = reduce ? TALK.wait : stage.clip;
       dancer.dance.time = b % BEATS; dancer.dance.setEffectiveWeight(1 - w);
       if (talking) {
-        const n = stage.at, now = { ask: 'Ask', read: 'Read', back: 'Back' }[stage.act] ?? 'Talk';
-        dancer[now].time = now === 'Talk' ? (c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop) : now === 'Ask' ? (n < ASK.wait ? n : ASK.wait + (n - ASK.wait) % ASK.loop) : Math.min(n, dancer[now].getClip().duration - 0.001);
+        const n = stage.at, now = { ask: 'Ask', read: 'Read', back: 'Back', magic: 'Magic' }[stage.act] ?? 'Talk';
+        dancer[now].time = now === 'Talk' ? (c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop) : now === 'Ask' ? (n < ASK.wait ? n : ASK.wait + (n - ASK.wait) % ASK.loop) : now === 'Magic' ? (n < MAGIC.wait ? n : MAGIC.wait + (n - MAGIC.wait) % MAGIC.loop) : Math.min(n, dancer[now].getClip().duration - 0.001);
         for (const name in parts) parts[name] = ease(parts[name], name === now ? 1 : 0, 0.4);
-      } else if (w === 0) Object.assign(parts, { Talk: 1, Ask: 0, Read: 0, Back: 0 });
+      } else if (w === 0) Object.assign(parts, { Talk: 1, Ask: 0, Read: 0, Back: 0, Magic: 0 });
       const all = Object.values(parts).reduce((x, y) => x + smooth(y), 0) || 1;
       for (const name in parts) dancer[name].setEffectiveWeight(w * smooth(parts[name]) / all);
       dancer.mixer.update(0);
@@ -1091,9 +1144,22 @@ function initDancer() {
         const r = canvas.getBoundingClientRect(), o = document.getElementById('top').getBoundingClientRect(), px = (v) => { v.project(camera); return [(v.x * 0.5 + 0.5) * r.width + r.left - o.left, (0.5 - v.y * 0.5) * r.height + r.top - o.top]; };
         dancer.body.updateMatrixWorld(true); dancer.bones.L_Middle1.getWorldPosition(palmL); dancer.bones.R_Middle1.getWorldPosition(at); at.add(palmL).multiplyScalar(0.5);
         sheet.position.set(at.x, at.y + 0.055, at.z + 0.02); sheet.rotation.set(-0.95, dancer.body.rotation.y, 0, 'YXZ');
-        stage.palms = px(at); stage.finger = px(palmL.set(-0.316, 1.284, 0.422));
+        if (stage.act === 'magic' || (stage.act === 'back' && held)) {
+          // The paper opens in the air, her hands close on it, and when it is taken it comes towards the visitor
+          const n = stage.at, grip = stage.act === 'back' ? 1 : smooth(clamp((n - MAGIC.burst - 0.35) / (MAGIC.hold - MAGIC.burst - 0.35))), gone = stage.taken ? smooth(clamp((stage.act === 'back' ? 9 : n - stage.taken) / 0.9)) : 0;
+          held = true; sheet.scale.setScalar(0.88); sheet.position.set(0, 1.15, 0.36).lerp(palmL.set(at.x, at.y + 0.04, at.z + 0.064), grip).lerp(palmL.set(0, camera.position.y - 0.06, camera.position.z - 0.75), gone * gone);
+          sheet.rotation.set(-0.16 * (1 - gone), dancer.body.rotation.y + (1 - smooth(clamp((n - MAGIC.burst) / 0.8))) * (stage.act === 'back' ? 0 : 2.4), 0, 'YXZ');
+        } else { held = false; sheet.scale.setScalar(1); }
+        stage.finger2 = px(palmL.set(0.316, 1.284, 0.422)); stage.palms = px(at); stage.finger = px(palmL.set(-0.316, 1.284, 0.422));
       }
-      const page = sheet.material.uniforms.uOn; page.value = ease(page.value, stage.paper && talking ? 1 : 0, stage.paper ? 0.9 : 0.6); sheet.visible = page.value > 0.001;
+      const page = sheet.material.uniforms.uOn; page.value = ease(page.value, stage.paper && talking ? 1 : 0, stage.act === 'magic' ? 0.5 : stage.paper ? 0.9 : 0.6); if (stage.taken && stage.act === 'magic' && stage.at - stage.taken > 0.8) stage.paper = false, page.value = 0; sheet.visible = page.value > 0.001;
+      const n1 = stage.act === 'magic' ? stage.at : -1, mu = mist.material.uniforms; mist.visible = n1 > MAGIC.tap && n1 < MAGIC.burst + 1.3;
+      if (mist.visible) {
+        const go = smooth(clamp((n1 - MAGIC.tap - 0.3) / (MAGIC.over - MAGIC.tap - 0.3))), late = smooth(clamp((n1 - MAGIC.tap - 0.55) / (MAGIC.over - MAGIC.tap - 0.3)));
+        const way = (v, k) => v.set(0.316, 1.284, 0.422).lerp(palmL.set(0.0, 1.2, 0.31), k).setY(1.284 - 0.084 * k + 0.06 * Math.sin(Math.PI * k));
+        way(mu.uAt.value, go); way(mu.uTail.value, late); mu.uOn.value = smooth(clamp((n1 - MAGIC.tap) / 0.5)); mu.uBurst.value = clamp((n1 - MAGIC.burst + 0.05) / 1.2) ** 0.6; mu.uH.value = sharp.height * 2.17;
+      }
+      charge.value = Math.max(charge.value, n1 > 0 ? 0.55 * Math.exp(-(((n1 - MAGIC.burst - 0.1) / 0.28) ** 2)) : 0);
       beat.value = song.playing && !talking ? Math.pow(1 - (b % 1), 3) : 0;
       if (!reduce) {
         // Where to look: the pointer, or on a phone the last touch for a moment, then the visitor
@@ -1101,7 +1167,7 @@ function initDancer() {
         dancer.body.updateMatrixWorld(true); dancer.bones.Head.getWorldPosition(at); at.y += 0.06; at.project(camera);
         const hx = r.left + (at.x * 0.5 + 0.5) * r.width, hy = r.top + (0.5 - at.y * 0.5) * r.height;
         const wantX = idle ? 0.05 * Math.sin(t * 0.37) : clamp((pointer.px - hx) / (innerWidth * 0.5), -1, 1), wantY = idle ? 0 : clamp((pointer.py - hy) / (innerHeight * 0.6), -1, 1);
-        const heed = !talking || stage.clip < HELLO - 0.2 ? 0 : !stage.act ? 1 : stage.act === 'ask' ? (stage.at < 2.2 ? 0 : 0.4) : stage.act === 'read' ? (stage.at < READ.up + 0.4 ? 0 : 0.35) : 0.4;
+        const heed = !talking || stage.clip < HELLO - 0.2 ? 0 : !stage.act ? 1 : stage.act === 'ask' ? (stage.at < 2.2 ? 0 : 0.4) : stage.act === 'read' ? (stage.at < READ.up + 0.4 ? 0 : 0.35) : stage.act === 'magic' ? (stage.at < MAGIC.hold ? 0 : 0.35) : 0.4;
         look.on += (heed - look.on) * (1 - Math.exp(-dt * 2.2));
         look.yaw += (wantX - look.yaw) * (1 - Math.exp(-dt * 3.6)); look.pitch += (wantY - look.pitch) * (1 - Math.exp(-dt * 3.6));
         if (t > look.next) { look.next = t + 0.5 + Math.random() * 2.2; const far = Math.random() < 0.2 ? 0.05 : 0.018; look.dartX = (Math.random() - 0.5) * far * 2; look.dartY = (Math.random() - 0.5) * far; }
@@ -1109,7 +1175,7 @@ function initDancer() {
         look.eyeX += (clamp((wantX - look.yaw) * 0.3 + wantX * 0.1, -0.2, 0.2) + look.dartX - look.eyeX) * e; look.eyeY += (clamp((wantY - look.pitch) * 0.15 + wantY * 0.07, -0.09, 0.09) + look.dartY - look.eyeY) * e;
         const bodyTurn = talking ? look.yaw * 0.24 * look.on : clamp(pointer.x - 0.28, -1, 1) * 0.2;
         dancer.body.rotation.y += (bodyTurn - dancer.body.rotation.y) * k; dancer.body.updateMatrixWorld(true);
-        const reading = stage.act === 'read' && stage.at > 0.3 && stage.at < READ.up ? 1 : 0; look.down += (reading - look.down) * (1 - Math.exp(-dt * 8));
+        const reading = stage.act === 'read' && stage.at > 0.3 && stage.at < READ.up || (stage.act === 'magic' && stage.at > MAGIC.tap + 0.6 && stage.at < MAGIC.burst) ? 1 : 0; look.down += (reading - look.down) * (1 - Math.exp(-dt * 8));
         const o = look.on; {
           turn(dancer.bones.UpperChest, look.yaw * 0.1 * o, look.pitch * 0.02 * o); turn(dancer.bones.Neck, look.yaw * 0.13 * o, look.pitch * 0.05 * o);
           turn(dancer.bones.Head, look.yaw * 0.2 * o, look.pitch * (look.pitch > 0 ? 0.07 : 0.14) * o);
@@ -1118,7 +1184,7 @@ function initDancer() {
         // Eyes close halfway through the head shake, stay closed for the deep breath, then open
         const rest = talking && stopped ? smooth(clamp((c - 2.3) / 0.35)) * (1 - smooth(clamp((c - HELLO + 0.35) / 0.3))) : 0, blink = Math.max(rest, blinkAt(t));
         // Her sweetest smile, eyes closed: when she holds out her hands, when she has asked, and when all is well
-        const n = stage.at, during = (a, b) => n > a && n < b, glad = stage.act === 'ask' ? during(2, 3.7) || during(ASK.give + VOICES.give.long - 0.1, ASK.give + VOICES.give.long + 1.6) : stage.act === 'read' ? during(READ.look + VOICES.done.long - 0.7, READ.look + VOICES.done.long + 1.5) : false;
+        const n = stage.at, during = (a, b) => n > a && n < b, glad = stage.act === 'ask' ? during(2, 3.7) || during(ASK.give + VOICES.give.long - 0.1, ASK.give + VOICES.give.long + 1.6) : stage.act === 'read' ? during(READ.look + VOICES.done.long - 0.7, READ.look + VOICES.done.long + 1.5) : stage.act === 'magic' ? during(MAGIC.hold - 0.2, MAGIC.hold + 1.1) || during(MAGIC.say + VOICES.magic.long - 0.5, MAGIC.say + VOICES.magic.long + 1.6) || (stage.taken && during(stage.taken, stage.taken + 1.6)) : false;
         sweet += ((glad ? 1 : 0) - sweet) * (1 - Math.exp(-dt * 9));
         const cheer = talking ? smooth(clamp((c - HELLO) / 0.4)) : 0, m = stage.mouth;
         for (const mesh of blinkers) {
