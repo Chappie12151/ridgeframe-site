@@ -56,9 +56,6 @@
   .brand .name { width: 12rem; height: auto; flex: none; }
   .brand > svg:first-child path { fill: none; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: logo-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards; animation-delay: calc(var(--i) * 0.12s); }
   @keyframes logo-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
-  .nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
-  .nav li a { text-decoration: none; color: var(--fog-dim); font-size: 0.95rem; transition: color .2s; }
-  .nav li a:hover { color: var(--fog); }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -81,16 +78,6 @@
     text-shadow: 0 0 42px rgba(77, 232, 255, 0.28);
   }
   .hero p { margin-top: 1.5rem; color: var(--fog-dim); font-size: 1.15rem; max-width: 30rem; }
-  .actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
-  .btn {
-    display: inline-block; text-decoration: none; font-weight: 600; font-size: 1rem;
-    padding: 0.85rem 1.5rem; border-radius: 999px;
-    border: 1px solid var(--line);
-    transition: box-shadow .25s, border-color .25s, background .25s;
-  }
-  .btn.primary { background: var(--holo); color: #05121a; border-color: transparent; }
-  .btn.primary:hover { box-shadow: 0 0 0 4px rgba(77, 232, 255, 0.18), 0 0 34px rgba(77, 232, 255, 0.55); }
-  .btn.ghost:hover { border-color: var(--pink); box-shadow: 0 0 26px rgba(255, 62, 165, 0.35); }
 
   /* ---------- Sections ---------- */
   .section { width: var(--wrap); margin-inline: auto; padding-block: clamp(4.5rem, 10vw, 8rem); }
@@ -128,7 +115,6 @@
   .next p { margin-top: 1.25rem; color: var(--fog-dim); max-width: 36rem; }
 
   .contact { text-align: left; }
-  .contact .actions { margin-top: 2rem; }
   .note { margin-top: 1rem; color: var(--fog-dim); font-size: 0.95rem; }
 
   footer { border-top: 1px solid var(--line); }
@@ -139,17 +125,6 @@
   /* ---------- Hologram ---------- */
   .holo { position: absolute; inset: 0; z-index: 1; }
   .holo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .holo-bar { position: absolute; right: 36%; bottom: 1.4rem; transform: translateX(50%); display: flex; gap: 0.5rem; }
-  .holo button {
-    height: 44px; min-width: 44px; border-radius: 22px;
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    background: rgba(9, 7, 23, 0.82); color: var(--holo);
-    border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer; white-space: nowrap;
-    font: 600 0.95rem/1 var(--body); padding: 0 0.6rem;
-  }
-  .holo-bar button[aria-pressed="true"] { color: #fff; border-color: var(--pink); background: rgba(120, 18, 80, 0.75); }
-  .holo-bar i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
-  .holo-bar #pause i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
   /* The lit board beside Yui. Its light is what draws her: the fog shader reads this element's position. */
   .board {
     position: absolute; z-index: 1; left: 78%; top: clamp(5.5rem, 15%, 9rem); width: min(20%, 320px); padding: clamp(1rem, 2.6vh, 1.7rem) clamp(0.8rem, 1.3vw, 1.4rem);
@@ -164,18 +139,9 @@
   .board .role { margin-top: 0.7rem; font-size: clamp(0.76rem, 0.98vw, 1rem); font-weight: 500; color: #b9f6ff; }
   .board .verse { margin-top: clamp(0.8rem, 2.4vh, 1.5rem); font-size: clamp(0.95rem, 1.4vw, 1.4rem); font-weight: 600; line-height: 1.35; text-shadow: 0 0 12px rgba(150, 120, 255, 0.95); }
   .board .verse span { display: block; } .board .verse span + span { margin-top: 0.7em; }
-  .holo-bar { flex-wrap: wrap-reverse; justify-content: center; width: 172px; }
-  .volume { display: flex; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; height: 44px; }
-  .volume svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .volume span, .volume .cross, #sound.off .waves, #sound.off + input { display: none; }
-  #sound.off span, #sound.off .cross { display: inline; }
-  #sound.off { color: #fff; border-color: var(--holo); animation: sound-hint 1.6s ease-in-out infinite; }
-  @keyframes sound-hint { 50% { box-shadow: 0 0 20px rgba(77, 232, 255, 0.75); } }
-  .volume input { width: 112px; height: 44px; margin: 0; accent-color: var(--holo); cursor: pointer; }
-  .holo button:hover { box-shadow: 0 0 16px rgba(77, 232, 255, 0.6); }
 
   /* The artist's own SoundCloud player, as its slim bar: sound without a video */
-  .song { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; width: 246px; padding: 0.55rem 0.75rem 0.6rem 0.6rem; display: grid; grid-template-columns: 44px 1fr; column-gap: 0.65rem; align-items: center; background: rgba(9, 7, 23, 0.92); border: 1px solid rgba(77, 232, 255, 0.35); border-radius: 14px; }
+  .song { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; width: 246px; padding: 0.55rem 0.75rem 0.6rem 0.6rem; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 0.65rem; align-items: center; background: rgba(9, 7, 23, 0.92); border: 1px solid rgba(77, 232, 255, 0.35); border-radius: 14px; }
   .song p { margin: 0 0 0.4rem; max-width: none; font-size: 0.82rem; line-height: 1.3; color: var(--fog-dim); display: flex; justify-content: space-between; gap: 0.6rem; }
   .song button { grid-row: 1 / 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(120, 18, 80, 0.75); border: 1px solid var(--pink); }
   .song button:hover { box-shadow: 0 0 16px rgba(255, 62, 165, 0.6); }
@@ -184,25 +150,87 @@
   .song a { white-space: nowrap; color: var(--fog); text-decoration: none; } .song a:hover { color: var(--holo); }
   .song iframe { display: block; width: 100%; height: 20px; border: 0; border-radius: 4px; }
 
-  .no-3d .holo { display: none; }
+  .song input { width: 74px; height: 26px; margin: -4px 0; accent-color: var(--holo); cursor: pointer; }
+
+  .no-3d .holo canvas { display: none; }
+
+  /* ---------- One scroll: everything turns to light, flows into Yui, and she speaks ---------- */
+  html { overscroll-behavior-y: none; }
+  .hero { height: 100svh; min-height: 560px; }
+  .hint {
+    position: absolute; z-index: 3; left: 50%; bottom: 1.6rem; transform: translateX(-50%); margin: 0 !important;
+    font-size: 0.95rem !important; color: var(--fog-dim); display: grid; justify-items: center; gap: 0.6rem; pointer-events: none; white-space: nowrap;
+  }
+  .hint::after { content: ""; width: 2px; height: 34px; border-radius: 2px; background: linear-gradient(var(--holo), transparent) no-repeat 0 -34px / 100% 100%; animation: hint-fall 1.9s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes hint-fall { to { background-position: 0 34px; } }
+  .dust { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+
+  .melts { transition: visibility 0s; }
+  .hero.lit .melts { visibility: hidden; opacity: 0; animation: to-light 0.55s linear; transition-delay: 0.55s; }
+  .hero.back .melts { animation: from-light 0.8s linear backwards 0.7s; }
+  @keyframes to-light {
+    0% { visibility: visible; opacity: 1; filter: none; } 12% { opacity: 0.35; } 22% { opacity: 1; filter: brightness(1.8) hue-rotate(20deg) drop-shadow(0 0 12px #4de8ff); }
+    36% { opacity: 0.4; } 46% { opacity: 0.8; } 100% { visibility: visible; opacity: 0; filter: brightness(3) blur(3px); }
+  }
+  @keyframes from-light { 0% { opacity: 0; filter: brightness(3) blur(3px); } 50% { opacity: 0.8; } 62% { opacity: 0.35; } 100% { opacity: 1; filter: none; } }
+
+  .say { position: absolute; z-index: 4; left: 50%; bottom: 2.2rem; transform: translateX(-50%); width: min(36rem, 100% - 2rem); text-align: center; pointer-events: none; display: grid; justify-items: center; gap: 0.35rem; }
+  .say p { margin: 0; max-width: none; }
+  .hero .say .en { font: 600 clamp(1.05rem, 1.7vw, 1.45rem)/1.35 var(--display); color: #fff; text-shadow: 0 0 14px rgba(9, 7, 23, 0.9), 0 0 26px rgba(77, 232, 255, 0.75); text-wrap: balance; min-height: 1.35em; }
+  .hero .say .mn { text-wrap: balance; font-size: 1rem; color: #cfc9f2; text-shadow: 0 0 10px var(--night), 0 0 4px var(--night); }
+  .say span { opacity: 0; transition: opacity 0.22s; } .say span.on { opacity: 1; }
+  .hero .say .tap { font-size: 0.88rem; color: var(--holo); text-shadow: 0 0 8px var(--night); } .say .tap[hidden] { display: none; }
+
+  .choices { position: absolute; z-index: 4; inset: 0; list-style: none; margin: 0; padding: 0; pointer-events: none; visibility: hidden; }
+  .choices.open { visibility: visible; }
+  .choices li { position: absolute; width: clamp(200px, 22vw, 290px); perspective: 900px; }
+  .choices li:nth-child(odd) { right: calc(50% + clamp(150px, 19vw, 300px) + var(--arc)); }
+  .choices li:nth-child(even) { left: calc(50% + clamp(150px, 19vw, 300px) + var(--arc)); }
+  .choices li:nth-child(-n+2) { top: 17%; --arc: -14px; --row: 0; } .choices li:nth-child(n+3):nth-child(-n+4) { top: 33.5%; --arc: 22px; --row: 1; }
+  .choices li:nth-child(n+5):nth-child(-n+6) { top: 50%; --arc: 22px; --row: 2; } .choices li:nth-child(n+7) { top: 66.5%; --arc: -14px; --row: 3; }
+  .choices button {
+    --lean: 12deg; width: 100%; min-height: 4.6rem; padding: 0.75rem 1.1rem; text-align: left; cursor: pointer; color: var(--fog);
+    border: 1px solid rgba(150, 236, 255, 0.55); border-radius: 4px 18px 4px 18px; transform: rotateY(var(--lean));
+    background: repeating-linear-gradient(0deg, rgba(77, 232, 255, 0.07) 0 1px, transparent 1px 4px), linear-gradient(100deg, rgba(20, 74, 116, 0.78), rgba(38, 24, 104, 0.8));
+    box-shadow: 0 0 20px rgba(77, 190, 255, 0.28), inset 0 0 22px rgba(120, 220, 255, 0.16);
+    opacity: 0; transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .choices li:nth-child(even) button { --lean: -12deg; border-radius: 18px 4px 18px 4px; }
+  .choices.open button { opacity: 1; pointer-events: auto; animation: plate-in 0.75s cubic-bezier(.2,.75,.25,1) backwards; animation-delay: calc(var(--row) * 0.12s + var(--side) * 0.06s); }
+  .choices li { --side: 0; } .choices li:nth-child(even) { --side: 1; }
+  @keyframes plate-in {
+    0% { opacity: 0; transform: translateX(var(--from, 60%)) scale(0.25) rotateY(var(--lean)); filter: brightness(4); }
+    45% { opacity: 0.9; } 58% { opacity: 0.35; } 70% { opacity: 1; filter: brightness(1.8); }
+    100% { opacity: 1; transform: rotateY(var(--lean)); filter: none; }
+  }
+  .choices li:nth-child(even) button { --from: -60%; }
+  .choices button:hover, .choices button:focus-visible { transform: rotateY(0deg) scale(1.03); border-color: #fff; box-shadow: 0 0 34px rgba(77, 232, 255, 0.6), inset 0 0 26px rgba(120, 220, 255, 0.3); }
+  .choices b { display: block; font: 600 1rem/1.25 var(--display); }
+  .choices small { display: block; margin-top: 0.3rem; font: 400 0.9rem/1.35 var(--body); color: #c4d9f5; }
+  .choices .soon { border-color: var(--pink); } .choices .soon small { color: #ffb3da; }
+  @media (min-width: 761px) and (max-width: 1000px) { .say { bottom: 7rem; } .hero h1, .hero .hero-copy > p { max-width: 23rem; } }
+  @media (max-width: 760px) and (max-height: 660px) { .hero .choices { gap: 0.4rem 0.55rem; } .hero .choices li button { min-height: 44px !important; padding-block: 0.2rem; } }
 
   @media (max-width: 760px) {
-    .nav ul { gap: 0.9rem; }
-    .nav li a { font-size: 0.8rem; white-space: nowrap; }
     .brand { font-size: 1rem; }
-    .nav li:nth-child(2) { display: none; }
     .hero { align-items: end; }
-    .hero-copy { padding-block: max(64svh, 440px) 3rem; }
-    .hero p { font-size: 1.05rem; }
     .work li { grid-template-columns: 1fr; }
-    .holo { inset: 0 0 auto 0; height: max(64svh, 440px); }
-    .holo-bar { right: 50%; bottom: 0.6rem; }
-    .holo-bar { flex-wrap: nowrap; width: max-content; }
+    .hero-copy { align-self: start; padding-block: calc(max(54svh, 330px) + 0.4rem) 0; }
+    .hero h1 { font-size: clamp(1.55rem, 7.4vw, 2.1rem); }
+    .hero .hero-copy > p { font-size: 1rem; margin-top: 0.9rem; line-height: 1.5; }
+    .holo { inset: 0 0 auto 0; height: max(54svh, 330px); }
+    .hint { left: 1.2rem; bottom: 1.3rem; transform: none; grid-auto-flow: column; align-items: center; font-size: 0.85rem !important; white-space: normal; width: min(8rem, 100vw - 250px - 1.6rem); }
+    .hint::after { height: 30px; }
+    .say { bottom: auto; top: calc(max(54svh, 330px) - 5.4rem); }
+    .choices { inset: calc(max(54svh, 330px) + 0.6rem) 0.8rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .choices li, .choices li:nth-child(n) { position: static; width: auto; --row: 0; }
+    .choices li:nth-child(n+3) { --row: 1; } .choices li:nth-child(n+5) { --row: 2; } .choices li:nth-child(n+7) { --row: 3; }
+    .choices button, .choices li:nth-child(even) button { --lean: 0deg; min-height: 48px; height: 100%; padding: 0.45rem 0.7rem; }
+    .choices b { font-size: clamp(0.72rem, 3.3vw, 0.84rem); } .choices small { display: none; } .choices .soon small { display: block; font-size: 0.78rem; margin-top: 0.1rem; }
     .board { left: auto; right: 0.8rem; top: 5.2rem; width: 38%; padding: 0.9rem 0.75rem; border-radius: 14px; }
     .board h2 { font-size: 2.1rem; } .board .role { font-size: 0.7rem; } .board .verse { font-size: 0.78rem; line-height: 1.4; }
     .brand { gap: 0.4rem; } .brand > svg:first-child { width: 2.3rem; height: 2.3rem; } .brand .name { width: 8.9rem; }
-    .volume { width: auto; } .volume input { width: 84px; }
-    .song { right: 0.7rem; bottom: 0.7rem; width: 208px; }
+    .song { right: 0.7rem; bottom: 0.7rem; width: 236px; } .song input { width: 52px; }
     .hero .song p { font-size: 0.78rem; }
     footer { padding-bottom: 6rem; }
   }
@@ -210,15 +238,13 @@
     .board { top: 4.6rem; padding: 0.7rem 0.6rem; } .board h2 { font-size: 1.8rem; } .board .role { margin-top: 0.4rem; font-size: 0.66rem; }
     .board .verse { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.3; }
   }
-  @media (max-width: 370px) { .nav ul { gap: 0.6rem; } .nav li a { font-size: 0.72rem; } }
-  @media (min-width: 761px) and (max-height: 720px) { .holo-bar { flex-wrap: nowrap; width: max-content; } .volume { width: auto; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .work li::before, .btn, .work h3 { transition: none; }
-    .brand > svg:first-child path, .board, #sound.off { animation: none; }
+    .work li::before, .choices button, .work h3 { transition: none; }
+    .brand > svg:first-child path, .board, .hint::after, .hero.lit .melts, .hero.back .melts, .choices.open button { animation: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="models/yui.glb">
+<link rel="preload" as="fetch" crossorigin href="models/yui.glb?v=2">
 <script type="importmap">
 {
   "imports": {
@@ -235,42 +261,45 @@
     <a class="brand" href="#top">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" stroke="#9b3fd6" style="--i:0" d="M27.5 89.6Q30 88.9 31.3 88.9Q32.5 89 33.8 88.9Q35 88.7 36.3 88.3Q37.5 87.9 38.8 87.1Q40 86.3 41.3 85.2Q42.5 84.1 43.8 82.9Q45 81.7 46.3 80.7Q47.5 79.6 48.8 78.9Q50 78.2 51.3 77.8Q52.5 77.5 53.8 77.5Q55 77.6 56.3 78.1Q57.5 78.6 58.8 79.5Q60 80.5 61.3 81.8Q62.5 83.1 63.8 84.5Q65 85.9 66.3 86.9Q67.5 88 68.8 88.7Q70 89.3 72.5 89.9"/><path pathLength="1" stroke="#e64b92" style="--i:1" d="M12.5 76.5Q15 76 16.3 75.5Q17.5 75 18.8 74.1Q20 73.3 21.3 72.4Q22.5 71.5 23.8 71.1Q25 70.7 26.3 71Q27.5 71.3 28.8 71.9Q30 72.5 31.3 72.8Q32.5 73.1 33.8 72.6Q35 72.2 36.3 71Q37.5 69.7 38.8 67.8Q40 65.9 41.3 63.7Q42.5 61.5 43.8 59.5Q45 57.5 46.3 56.3Q47.5 55 48.8 54.7Q50 54.3 51.3 54.7Q52.5 55.1 53.8 55.7Q55 56.3 56.3 56.9Q57.5 57.5 58.8 58.2Q60 58.9 61.3 60.1Q62.5 61.3 63.8 63.1Q65 64.9 66.3 66.9Q67.5 68.9 68.8 70.7Q70 72.4 71.3 73.5Q72.5 74.7 73.8 75.3Q75 75.8 76.3 76.1Q77.5 76.3 78.8 76.4Q80 76.5 81.3 76.5Q82.5 76.5 83.8 76.5Q85 76.5 87.5 76.5"/><path pathLength="1" stroke="#ff756b" style="--i:2" d="M6 63Q8.5 63 9.8 62.9Q11 62.9 12.3 62.8Q13.5 62.6 14.8 62.2Q16 61.8 17.3 61.1Q18.5 60.4 19.8 59.4Q21 58.5 22.3 57.8Q23.5 57.2 24.8 57.1Q26 57.1 27.3 57.5Q28.5 57.9 29.8 58.2Q31 58.5 32.3 58.2Q33.5 57.8 34.8 56.5Q36 55.3 37.3 53.2Q38.5 51.2 39.8 48.8Q41 46.4 42.3 44.3Q43.5 42.2 44.8 41Q46 39.7 47.3 39.7Q48.5 39.7 49.8 40.7Q51 41.7 52.3 43.2Q53.5 44.6 54.8 45.8Q56 46.9 57.3 47.4Q58.5 47.9 59.8 47.9Q61 47.9 62.3 48.2Q63.5 48.4 64.8 49.5Q66 50.5 67.3 52.2Q68.5 53.9 69.8 55.7Q71 57.5 72.3 58.9Q73.5 60.3 74.8 61.1Q76 61.9 77.3 62.3Q78.5 62.6 79.8 62.8Q81 62.9 82.3 62.9Q83.5 63 84.8 63Q86 63 87.3 63Q88.5 63 89.8 63Q91 63 94 63"/><path pathLength="1" stroke="#ffac66" style="--i:3" d="M4.5 49.5Q7 49.5 8.3 49.5Q9.5 49.5 10.8 49.4Q12 49.3 13.3 49.1Q14.5 48.9 15.8 48.4Q17 47.9 18.3 47.1Q19.5 46.3 20.8 45.5Q22 44.7 23.3 44.2Q24.5 43.7 25.8 43.8Q27 43.8 28.3 44Q29.5 44.1 30.8 43.7Q32 43.4 33.3 42.1Q34.5 40.8 35.8 38.7Q37 36.6 38.3 34Q39.5 31.5 40.8 29.2Q42 26.9 43.3 25.5Q44.5 24.2 45.8 24.2Q47 24.3 48.3 25.7Q49.5 27 50.8 29.2Q52 31.3 53.3 33.4Q54.5 35.4 55.8 36.7Q57 37.9 58.3 38Q59.5 38.1 60.8 37.4Q62 36.8 63.3 36.2Q64.5 35.7 65.8 36Q67 36.3 68.3 37.6Q69.5 38.9 70.8 40.7Q72 42.5 73.3 44.1Q74.5 45.7 75.8 46.8Q77 47.8 78.3 48.4Q79.5 48.9 80.8 49.1Q82 49.3 83.3 49.4Q84.5 49.5 85.8 49.5Q87 49.5 88.3 49.5Q89.5 49.5 90.8 49.5Q92 49.5 95.5 49.5"/><path pathLength="1" stroke="#ffe08a" style="--i:4" d="M6.5 36Q9 36 10.3 35.9Q11.5 35.9 12.8 35.7Q14 35.6 15.3 35.2Q16.5 34.9 17.8 34.2Q19 33.6 20.3 32.8Q21.5 32 22.8 31.4Q24 30.8 25.3 30.5Q26.5 30.3 27.8 30Q29 29.8 30.3 29Q31.5 28.3 32.8 26.6Q34 24.9 35.3 22.4Q36.5 19.9 37.8 17.2Q39 14.5 40.3 12.3Q41.5 10.1 42.8 9.2Q44 8.3 45.3 9Q46.5 9.6 47.8 11.6Q49 13.6 50.3 16.3Q51.5 19 52.8 21.5Q54 24.1 55.3 25.7Q56.5 27.4 57.8 27.9Q59 28.3 60.3 27.6Q61.5 26.9 62.8 25.6Q64 24.4 65.3 23.4Q66.5 22.5 67.8 22.7Q69 22.9 70.3 24.2Q71.5 25.5 72.8 27.3Q74 29.1 75.3 30.7Q76.5 32.3 77.8 33.4Q79 34.4 80.3 34.9Q81.5 35.4 82.8 35.6Q84 35.8 85.3 35.9Q86.5 36 87.8 36Q89 36 90.3 36Q91.5 36 93.5 36"/></svg>
       <svg class="name" viewBox="-4 -4 433 48" role="img" aria-label="Ridgeframe"><defs><linearGradient id="peak" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40"><stop offset="0" stop-color="#ffe08a"/><stop offset="0.333" stop-color="#ff9a5a"/><stop offset="0.667" stop-color="#ff4f7b"/><stop offset="1" stop-color="#b05be8"/></linearGradient></defs><g fill="none" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2efff"><path transform="translate(0 0)" d="M0 40V0H22Q32 0 32 11Q32 22 22 22H12L32 40"/><path transform="translate(47 0)" d="M0 0V40"/><path transform="translate(62 0)" d="M0 0H14Q34 0 34 20Q34 40 14 40H0"/><path transform="translate(111 0)" d="M34 4Q28 0 20 0Q0 0 0 20Q0 40 20 40H34V22H20"/><path transform="translate(160 0)" d="M0 0H28M0 20H28M0 40H28"/><path transform="translate(203 0)" d="M28 0H0V40M0 20H22"/><path transform="translate(246 0)" d="M0 40V0H22Q32 0 32 11Q32 22 22 22H12L32 40"/><path transform="translate(344 0)" d="M0 40V0L19 24L38 0V40"/><path transform="translate(397 0)" d="M0 0H28M0 20H28M0 40H28"/></g><g stroke="url(#peak)"><path transform="translate(293 0)" d="M0 40L18 0L36 40"/></g></g></svg></a>
-    <ul>
-      <li><a href="#work">Чиглэл</a></li>
-      <li><a href="#next">AI бүтээгдэхүүн</a></li>
-      <li><a href="#contact">Холбогдох</a></li>
-    </ul>
   </nav>
 
   <div class="holo" id="holo">
-    <aside class="board" id="board">
+    <aside class="board melts" id="board">
       <h2>Yui</h2>
       <p class="role">Ridgeframe багийн гишүүн</p>
       <p class="verse"><span>Санаанаас төрж,<br>кодоор амилсан.</span> <span>Маргаашийг<br>өнөөдөр бүтээдэг<br>багийн маань нэг хэсэг.</span></p>
     </aside>
     <canvas id="dancer" aria-hidden="true"></canvas>
-    <div class="holo-bar">
-      <button type="button" id="play" aria-pressed="false"><i aria-hidden="true"></i>Play</button>
-      <button type="button" id="pause" aria-pressed="true"><i aria-hidden="true"></i>Pause</button>
-      <div class="volume">
-        <button type="button" id="sound" aria-label="Дууг хаах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="cross" d="M17 9.5l5 5M22 9.5l-5 5"/></svg><span>Дууг нээх</span></button>
-        <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга">
-      </div>
-    </div>
   </div>
 
   <div class="hero-copy">
-    <h1>Санааг ажилладаг систем болгоно</h1>
+    <h1 class="melts">Санааг ажилладаг систем болгоно</h1>
     <div class="song" id="songCard">
       <button type="button" id="toggle" aria-label="Дууг асаах"><i aria-hidden="true"></i></button>
-      <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a></p>
+      <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a> <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга"></p>
       <iframe id="songFrame" title="wiv, «i love u.» дуу, SoundCloud тоглуулагч" allow="autoplay; encrypted-media" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/wivmusic/i-love-u&amp;color=%234de8ff&amp;inverse=true&amp;auto_play=false&amp;show_user=true"></iframe>
     </div>
-    <p>Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
-    <div class="actions">
-      <a class="btn primary" href="#work">Чиглэлүүдийг үзэх</a>
-      <a class="btn ghost" href="#contact">Холбогдох</a>
-    </div>
+    <p class="melts">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
+  </div>
+
+  <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+  <p class="hint melts" id="hint">Доош гүйлгээрэй</p>
+
+  <ul class="choices" id="choices" aria-label="Та юу хайж байна вэ?">
+    <li><button type="button"><b>AI хөгжүүлэлт</b><small>Ухаалаг туслах, автоматжуулалт</small></button></li>
+    <li><button type="button"><b>Төслийн баг</b><small>Санааг төсөл болгож хэрэгжүүлнэ</small></button></li>
+    <li><button type="button"><b>Төсөл бичүүлэх</b><small>Төслөө хүнээр бичүүлье</small></button></li>
+    <li><button type="button"><b>Тест хийлгэх</b><small>Хүмүүсээр туршуулж, шалгуулъя</small></button></li>
+    <li><button type="button"><b>Файл оруулах</b><small>Бичсэн төсөл, тестээ өгье</small></button></li>
+    <li><button type="button"><b>Вэб, апп, систем</b><small>IT шийдэл захиалъя</small></button></li>
+    <li><button type="button"><b>Багт нэгдэх</b><small>Хамт ажиллая</small></button></li>
+    <li><button type="button"><b>Холбогдох</b><small>Шууд ярилцъя</small></button></li>
+  </ul>
+
+  <div class="say" id="say" aria-live="polite">
+    <p class="en" lang="en"><span></span></p>
+    <p class="mn"><span></span></p>
+    <p class="tap" hidden>Yui-ийн хоолойг сонсох бол дэлгэц дээр дарна уу</p>
   </div>
 </header>
 
@@ -310,7 +339,7 @@
 
 <footer><div>
   <p>© 2026 Ridgeframe Systems ХХК</p>
-  <p class="credit">Yui дүр: Ridgeframe Systems. Дуу: wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). Бүжгийн хөдөлгөөн: <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
+  <p class="credit">Yui дүр: Ridgeframe Systems. Дуу: wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). Yui-ийн хоолой: <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro</a>. Бүжгийн хөдөлгөөн: <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
 </div></footer>
 
 <script type="module">
@@ -322,8 +351,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (x) => x * x * (3 - 2 * x);
 
-const pointer = { x: 0 };
-addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; }, { passive: true });
+const pointer = { x: 0, px: 0, py: 0, at: -1e9 };
+for (const kind of ['pointermove', 'pointerdown']) addEventListener(kind, (e) => {
+  pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.px = e.clientX; pointer.py = e.clientY; pointer.at = performance.now(); pointer.touch = e.pointerType === 'touch';
+}, { passive: true });
 
 /* ================= Song (the artist's SoundCloud player) ================= */
 const BEATS = 64;                              // length of the dance clip
@@ -331,21 +362,20 @@ const song = (() => {
   const BPM = 111.56, AUTO_START = 3;          // seconds a visitor gets to read the headline first
   // Seconds from the start of the song to the first beat. Try other values with ?beat=0.25
   const FIRST_BEAT = Number(new URLSearchParams(location.search).get('beat') ?? 0.1) || 0;
-  const $ = (id) => document.getElementById(id), play = $('play'), pause = $('pause'), sound = $('sound'), toggle = $('toggle'), volume = $('volume');
+  const $ = (id) => document.getElementById(id), toggle = $('toggle'), volume = $('volume');
   // Dancing and sound are separate: muted means the song is paused while she dances on.
   let widget = null, dancing = false, muted = false, touched = false, length = Infinity;
   let heard = null, held = -1e9, waiting = 0, trying = false;  // heard: last song position and when it was reported; held: when we last paused it
   let danced = 23;                             // beat 23 is a calm standing pose
   const show = () => {
-    play.setAttribute('aria-pressed', String(dancing)); pause.setAttribute('aria-pressed', String(!dancing));
     const on = dancing && !muted; toggle.classList.toggle('on', on); toggle.setAttribute('aria-label', on ? 'Дууг зогсоох' : 'Дууг асаах');
-    sound.classList.toggle('off', muted); sound.setAttribute('aria-label', muted ? 'Дууг нээх' : 'Дууг хаах');
   };
+  let fading = 0, rested = false, quiet = 0;   // quiet: until then a late start of the song is refused, so it cannot talk over her
   const attempt = () => { widget?.setVolume(Number(volume.value)); widget?.play(); };
   const hush = () => { trying = false; clearTimeout(waiting); held = performance.now(); heard = null; widget?.pause(); };
   const sing = () => {
     trying = false; clearTimeout(waiting); held = -1e9;
-    // No sound after a while (blocked or offline): she dances anyway and the button offers the sound
+    // No sound after a while (blocked or offline): she dances anyway and the player offers the sound
     waiting = setTimeout(() => { if (!heard) { dancing = true; muted = true; hush(); show(); } }, 6000);
     attempt();
   };
@@ -362,6 +392,7 @@ const song = (() => {
       if (dancing && !muted) sing(); else if (trying) attempt();
     });
     w.bind(E.PLAY, () => {
+      if (performance.now() < quiet && !dancing) { w.pause(); return; }
       if (trying || performance.now() - held < 800) return;
       if (!dancing || muted) { touched = dancing = true; muted = false; show(); }          // started in the player itself
     });
@@ -378,16 +409,15 @@ const song = (() => {
   document.head.append(api);
 
   const start = () => { if (dancing) return; dancing = true; show(); if (!muted) sing(); };
-  play.addEventListener('click', () => { touched = true; if (dancing) setMuted(false); else { muted = false; start(); } });
-  pause.addEventListener('click', () => { touched = true; dancing = false; hush(); show(); });
-
-  toggle.addEventListener('click', () => (dancing && !muted ? pause : play).click());
+  toggle.addEventListener('click', () => {
+    touched = true; quiet = 0; clearInterval(fading);
+    if (dancing && !muted) { dancing = false; hush(); show(); } else if (dancing) setMuted(false); else { muted = false; start(); }
+  });
 
   try { volume.value = localStorage.getItem('volume') ?? 10; } catch { /* storage can be switched off */ }
   volume.addEventListener('input', () => {
     setMuted(volume.value === '0'); try { localStorage.setItem('volume', volume.value); } catch { /* same */ }
   });
-  sound.addEventListener('click', () => { if (muted && volume.value === '0') volume.value = 10; setMuted(!muted); });
 
   // She starts on her own once the headline has been read. Browsers keep a page silent until the visitor
   // clicks, taps or presses a key, so if the song is refused she dances in silence and the first such action brings it.
@@ -397,14 +427,14 @@ const song = (() => {
   };
   const autoStart = () => {
     if (touched || dancing || document.hidden) return;
-    muted = !mayPlaySound();
-    if (muted) {
+    muted = !mayPlaySound() || volume.value === '0';
+    if (muted && volume.value !== '0') {
       trying = true;
       const kinds = ['mousedown', 'click', 'keydown', 'touchend'];
       const on = (e) => {
         if (e.type === 'keydown' && ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
         if (navigator.userActivation && !navigator.userActivation.isActive) return;            // a scroll, not a tap
-        if (e.target.closest?.('.holo-bar, .song')) return;                                    // the controls speak for themselves
+        if (e.target.closest?.('.song')) return;                                    // the controls speak for themselves
         kinds.forEach((k) => removeEventListener(k, on, true));
         if (muted && dancing) setMuted(false);
       };
@@ -418,6 +448,14 @@ const song = (() => {
   show();
 
   return {
+    // Yui stops to talk: the song fades out, and comes back with the dance unless the visitor had stopped it
+    rest() {
+      rested = dancing || !touched; touched = true; clearInterval(fading); quiet = performance.now() + 5000;
+      if (!dancing) return;
+      if (!heard || muted) { dancing = false; hush(); show(); return; }
+      let k = 1; fading = setInterval(() => { k -= 0.07; if (k > 0) { widget?.setVolume(Number(volume.value) * k); return; } clearInterval(fading); dancing = false; hush(); show(); }, 110);
+    },
+    wake() { clearInterval(fading); quiet = 0; if (dancing) { widget?.setVolume(Number(volume.value)); return; } if (rested) { touched = false; autoStart(); } },
     // With sound on, she waits for the first note so both begin together
     get playing() { return dancing && (muted || !!heard); },
     // Beats danced so far. This only ever moves forward: the song sets the pulse, so a replay or a skip never makes her jump.
@@ -434,6 +472,186 @@ const song = (() => {
   };
 })();
 
+/* ================= The scene: scroll once, everything becomes light and Yui speaks ================= */
+const VOICE = {"at":5.2,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.62,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.83,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8U8U7O6A3A5U8U7A7A7O3U2A0A3U6O5O6O7O6U4U3I3O3A4I3U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A2O8A9A9A8A9O8O6A4O2A0A0A7U7U7U7U8U8U6U6U7U5U5U4U3U3U2A0A0A0A0A0A0A0A0U3U8U9U9U8U8U8U8U3U3U5U5U2O2I3U6A6U6A4A5O4A2O5U6U3U6U7U3I3I4A3A0A4A5A4A3I3A2O2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A3A3A3U6A9A9O8O8O6U4A0A0A0U4O8O7U7U7U6U8U7U5U6U6U2I2U6U6U5U3A0A0O6A5A4A4A3I2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"};
+const TALK = { stop: 1.9, open: 12.4, wait: 15, loop: 8 };       // seconds; stop is when the dance gives way to the "Talk" clip
+const stage = (() => {
+  const $ = (id) => document.getElementById(id), hero = $('top'), say = $('say'), choices = $('choices');
+  const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
+  const s = { phase: 'dance', since: 0, clip: 0, speech: -1, heard: false, open: false, onLight: null, onBack: null };
+
+  // Her voice. A browser may refuse sound before the first tap; the subtitles and her lips carry on, and that tap brings the voice.
+  let ctx = null, clip = null, source = null;
+  const wake = () => {
+    try { ctx ??= new AudioContext(); } catch { return; }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    clip ??= fetch('voice/yui-hello.mp3').then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
+  };
+  const allowed = () => navigator.userActivation?.hasBeenActive ?? ctx?.state === 'running';
+  const speak = async (from) => {
+    wake(); const asked = performance.now(), b = await clip; if (!b || !ctx || s.phase !== 'talk') return;
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]).catch(() => {});
+    if (ctx.state !== 'running') return;
+    from += (performance.now() - asked) / 1000; if (from >= b.duration || source) return;
+    source = ctx.createBufferSource(); source.buffer = b; source.connect(ctx.destination); source.start(0, Math.max(0, from));
+    source.onended = () => { source = null; }; s.heard = true; tap.hidden = true;
+  };
+  const silence = () => { try { source?.stop(); } catch { /* already over */ } source = null; };
+  for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, (e) => {
+    if (!allowed()) return;
+    wake();
+    if (s.phase !== 'talk' || s.heard || !tap || tap.hidden || e.target.closest?.('button, a, .song')) return;
+    s.speech = 0; speak(0);                                       // say it again, this time aloud
+  }, { passive: true });
+
+  let shown = -1;
+  const subtitle = (t) => {
+    let i = -1; VOICE.lines.forEach((l, k) => { if (t >= l[0]) i = k; });
+    if (i === shown) return; shown = i;
+    if (i < 0) { en.className = mn.className = ''; return; }
+    en.className = mn.className = '';
+    setTimeout(() => { if (shown !== i) return; en.textContent = VOICE.lines[i][1]; mn.textContent = VOICE.lines[i][2]; en.className = mn.className = 'on'; }, i ? 160 : 0);
+  };
+
+  const open = () => { if (s.open) return; s.open = true; choices.classList.add('open'); };
+  const go = () => {
+    if (s.phase !== 'dance') return;
+    s.phase = 'talk'; s.since = 0; s.clip = 0; s.speech = -1; s.heard = false; s.open = false; shown = -1;
+    wake(); song.rest(); s.onLight?.(); hero.classList.remove('back'); hero.classList.add('lit');
+  };
+  const back = () => {
+    if (s.phase !== 'talk') return;
+    s.phase = 'dance'; s.since = 0; silence(); tap.hidden = true; en.className = mn.className = ''; s.open = false;
+    choices.classList.remove('open'); reset(); s.onBack?.(); hero.classList.remove('lit'); hero.classList.add('back'); song.wake();
+  };
+
+  /* One wheel step, swipe or key. While she performs the page holds still; a second scroll brings the options at once. */
+  const top = () => scrollY < 3, down = (fresh) => {
+    if (!top()) return false;
+    if (s.phase === 'dance') { go(); return true; }
+    if (s.open) return performance.now() < s.free;
+    if (fresh && s.since > 2.5) { open(); s.free = performance.now() + 700; }
+    return true;
+  };
+  s.free = 0;
+  let lastWheel = 0;
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    const fresh = e.timeStamp - lastWheel > 260; lastWheel = e.timeStamp;
+    if (e.deltaY > 0) { if (down(fresh)) e.preventDefault(); }
+    else if (e.deltaY < 0 && fresh && scrollY <= 0 && s.phase === 'talk' && s.since > 2.5) back();
+  }, { passive: false });
+  let y0 = null, used = false;
+  addEventListener('touchstart', (e) => { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; used = false; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (y0 === null) return; const d = e.touches[0].clientY - y0;
+    if (d < 0 && top() && !(s.open && !used)) { if (e.cancelable) e.preventDefault(); if (d < -14 && !used) { used = true; down(true); } }
+    else if (d > 40 && scrollY <= 0 && !used && s.phase === 'talk' && s.since > 2.5) { used = true; back(); }
+  }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (e.target.closest?.('button, a, input, iframe')) return;
+    if (['ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { if (down(!e.repeat)) e.preventDefault(); }
+    else if (['ArrowUp', 'PageUp', 'Escape'].includes(e.key) && scrollY <= 0 && s.since > 1) back();
+  });
+
+  // What is behind each option comes later
+  const notes = [...choices.querySelectorAll('small')].map((n) => [n, n.textContent]);
+  const reset = () => { for (const [n, text] of notes) { n.textContent = text; n.parentNode.classList.remove('soon'); } };
+  choices.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    reset(); b.classList.add('soon'); b.querySelector('small').textContent = 'Удахгүй нээгдэнэ';
+  });
+
+  // Mouth shape 30 times a second, prepared from the recording: a letter for the vowel, a digit for how open
+  const mouth = { A: 0, I: 0, U: 0, O: 0 };
+  s.mouth = mouth;
+  s.step = (dt) => {
+    s.since += dt;
+    if (s.phase === 'talk') {
+      if (reduce) s.clip = Math.max(s.clip + dt, VOICE.at);
+      else if (s.since > TALK.stop) s.clip += dt;
+      if (s.speech < 0 && s.clip >= VOICE.at) { s.speech = 0; speak(0); setTimeout(() => { if (s.phase === 'talk' && !s.heard) tap.hidden = false; }, 900); }
+      else if (s.speech >= 0) s.speech += dt;
+      if (s.speech >= 0) subtitle(s.speech);
+      if (s.clip >= TALK.open || (reduce && s.since > 0.4)) open();
+    }
+    const i = s.phase === 'talk' && s.speech >= 0 ? Math.floor(s.speech * 30) * 2 : -1, k = 1 - Math.exp(-dt * 22);
+    const v = i >= 0 && i < VOICE.mouth.length ? VOICE.mouth[i] : '', a = v ? Number(VOICE.mouth[i + 1]) / 9 : 0;
+    for (const m in mouth) mouth[m] += ((m === v ? a : 0) - mouth[m]) * k;
+  };
+  return s;
+})();
+
+/* Words and the board as points of light: sampled where they stand on screen, then drawn into Yui's chest */
+function initDust() {
+  const canvas = document.getElementById('dust'), hero = document.getElementById('top'), small = innerWidth <= 760;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const cam = new THREE.OrthographicCamera(0, 1, 0, 1, -1, 1), scene = new THREE.Scene(), geometry = new THREE.BufferGeometry();
+  const u = { uT: { value: 0 }, uTo: { value: new THREE.Vector2() }, uSize: { value: new THREE.Vector2(1, 1) }, uPx: { value: renderer.getPixelRatio() } };
+  const points = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */`
+      attribute vec3 tint; attribute vec4 seed; uniform float uT; uniform vec2 uTo; uniform vec2 uSize; uniform float uPx; varying vec4 vC;
+      void main(){
+        float u = clamp((uT - seed.x) / seed.y, 0.0, 1.0), e = u * u * (3.0 - 2.0 * u) * mix(u, 1.0, 0.35);
+        vec2 from = position.xy + (seed.zw - 0.5) * vec2(46.0, 60.0) * smoothstep(0.0, 0.45, u) + vec2(0.0, -26.0) * sin(u * 3.14159);
+        vec2 d = from - uTo; float turn = e * e * (2.6 + seed.z * 1.4), c = cos(turn), s = sin(turn);
+        d = mat2(c, s, -s, c) * d * (1.0 - e); d.y *= mix(1.0, 0.72, sin(u * 3.14159));   // a vortex seen slightly from above
+        vec2 p = (uTo + d) / uSize * 2.0 - 1.0;
+        gl_Position = vec4(p.x, -p.y, 0.0, 1.0);
+        gl_PointSize = uPx * mix(1.7, 1.1 + seed.w * 2.2, smoothstep(0.0, 0.3, u));
+        vec3 hot = mix(vec3(0.3, 0.91, 1.0), vec3(1.0, 0.36, 0.72), step(0.8, seed.z));
+        vC = vec4(mix(tint, hot, smoothstep(0.0, 0.35, u)), smoothstep(0.0, 0.08, uT) * (1.0 - smoothstep(0.93, 1.0, u)) * mix(0.85, 0.6, u));
+      }`,
+    fragmentShader: 'varying vec4 vC; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(0.5, 0.2, r)); }',
+  }));
+  points.frustumCulled = false; scene.add(points);
+
+  function sample() {
+    const box = hero.getBoundingClientRect(), W = Math.ceil(box.width), H = Math.ceil(box.height);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.textBaseline = 'alphabetic';
+    for (const el of document.querySelectorAll('.melts')) {
+      if (el.id === 'board') {
+        const b = el.getBoundingClientRect(); g.strokeStyle = '#bdf6ff'; g.lineWidth = 3; g.strokeRect(b.left - box.left, b.top - box.top, b.width, b.height);
+        g.fillStyle = 'rgba(70, 90, 210, 0.45)'; for (let y = 6; y < b.height; y += 7) g.fillRect(b.left - box.left + 4, b.top - box.top + y, b.width - 8, 1);
+      }
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
+      for (let n; (n = walk.nextNode());) {
+        const style = getComputedStyle(n.parentNode); g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; g.fillStyle = style.color;
+        for (const m of n.data.matchAll(/\S+/g)) {
+          range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length); const r = range.getBoundingClientRect(), k = g.measureText(m[0]);
+          if (r.width) g.fillText(m[0], r.left - box.left, r.top - box.top + r.height * k.fontBoundingBoxAscent / (k.fontBoundingBoxAscent + k.fontBoundingBoxDescent), r.width);
+        }
+      }
+    }
+    const px = g.getImageData(0, 0, W, H).data, lit = [];
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 70) lit.push(i - 3);
+    const N = Math.min(lit.length, small ? 9000 : 20000), pos = new Float32Array(N * 3), tint = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+    for (let k = 0; k < N; k++) {
+      const i = lit[Math.floor((k + Math.random()) * lit.length / N)], x = (i / 4) % W, y = Math.floor(i / 4 / W);
+      pos.set([x, y, 0], k * 3); tint.set([px[i] / 255, px[i + 1] / 255, px[i + 2] / 255], k * 3);
+      // The words nearest to her go first
+      seed.set([0.12 + 0.42 * Math.min(1, Math.hypot(x - u.uTo.value.x, y - u.uTo.value.y) / W) + Math.random() * 0.3, 0.85 + Math.random() * 0.45, Math.random(), Math.random()], k * 4);
+    }
+    geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geometry.setAttribute('tint', new THREE.BufferAttribute(tint, 3)); geometry.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
+    u.uSize.value.set(W, H); renderer.setSize(W, H, false);
+  }
+  const LEN = 2.3; let run = 0, t = 0;
+  return {
+    aim: u.uTo.value, warm() { sample(); u.uT.value = 0; renderer.render(scene, cam); renderer.clear(); },
+    start(way) { if (way > 0) sample(); if (!geometry.attributes.position) return; run = way; t = way > 0 ? 0 : LEN; },
+    step(dt) {
+      if (!run) return 0;
+      t += dt * run * (run < 0 ? 1.7 : 1); u.uT.value = clamp(t, 0, LEN);
+      if (t > LEN || t < 0) { run = 0; renderer.clear(); return 0; }
+      renderer.render(scene, cam);
+      return smooth(clamp((t - 0.8) / 0.5)) * smooth(clamp((LEN - t) / 0.5));      // how much light is arriving
+    },
+  };
+}
+
 /* ================= Hologram dancer, projected into fog ================= */
 function initDancer() {
   const canvas = document.getElementById('dancer'), board = document.getElementById('board');
@@ -443,7 +661,7 @@ function initDancer() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
 
-  const time = { value: 0 }, reveal = { value: 0 }, beat = { value: 0 };
+  const time = { value: 0 }, reveal = { value: 0 }, beat = { value: 0 }, charge = { value: 0 }, lamp = { value: 1 }, close = { value: 0 };
   const vertexShader = /* glsl */`
     #include <common>
     #include <skinning_pars_vertex>
@@ -464,7 +682,7 @@ function initDancer() {
       gl_Position = projectionMatrix * mv;
     }`;
   const fragmentShader = /* glsl */`
-    uniform float uReveal; uniform float uBeat; uniform float uKind; uniform sampler2D uMap;
+    uniform float uReveal; uniform float uBeat; uniform float uKind; uniform float uCharge; uniform sampler2D uMap;
     varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
     void main(){
       if (vW.y > uReveal * 2.3) discard;
@@ -486,20 +704,21 @@ function initDancer() {
         col = tex * tex * 3.0 + vec3(0.022, 0.018, 0.06) + vec3(0.16, 0.24, 0.6) * band * cel + mix(vec3(0.5, 0.12, 0.9), cyan, smoothstep(0.8, 1.5, vW.y)) * rim * 0.12;
       }
       col += mix(vec3(1.0, 0.1, 0.5), cyan, smoothstep(0.1, 0.95, vW.y)) * rim * (uKind < -0.5 ? 0.1 : uKind > 0.5 && uKind < 1.5 ? 0.22 : 0.4);
+      col += cyan * uCharge * (rim * 1.1 + 0.16 * exp(-pow((vW.y - 1.2) * 2.2, 2.0)) + 0.05);      // light flowing into her
       gl_FragColor = vec4(col + cyan * smoothstep(0.1, 0.0, uReveal * 2.3 - vW.y) * step(uReveal, 0.99), 1.0);
     }`;
 
   const blinkers = [];
   let dancer = null, shownAt = 0;
   const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb').then((gltf) => {
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('models/yui.glb?v=2').then((gltf) => {
     const body = gltf.scene, skinned = [];
     body.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
     for (const mesh of skinned) {
       const name = mesh.material.name;
       const kind = /_HAIR/.test(name) ? 1 : /CLOTH/.test(name) ? 2 : /FACE|EYE|Face/.test(name) ? -1 : 0;
       mesh.material = new THREE.ShaderMaterial({
-        uniforms: { uReveal: reveal, uBeat: beat, uMap: { value: mesh.material.map || plain }, uKind: { value: kind } },
+        uniforms: { uReveal: reveal, uBeat: beat, uCharge: charge, uMap: { value: mesh.material.map || plain }, uKind: { value: kind } },
         vertexShader, fragmentShader, side: THREE.DoubleSide,
       });
       mesh.frustumCulled = false;
@@ -507,9 +726,8 @@ function initDancer() {
     }
     body.scale.setScalar(1.2);
     scene.add(body);
-    const mixer = new THREE.AnimationMixer(body);
-    mixer.clipAction(gltf.animations[0]).play(); mixer.setTime(song.beat(0));
-    dancer = { body, mixer };
+    const mixer = new THREE.AnimationMixer(body), clip = (name) => { const a = mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)); a.play(); return a; };
+    dancer = { body, mixer, dance: clip('Dance'), talk: clip('Talk'), bones: Object.fromEntries(['UpperChest', 'Neck', 'Head'].map((n) => [n, body.getObjectByName('J_Bip_C_' + n)])), eyes: ['L', 'R'].map((n) => body.getObjectByName(`J_Adj_${n}_FaceEye`)) };
   }).catch((e) => console.warn('Бүжигчний загвар ачаалагдсангүй:', e));
 
   /* The figures are drawn off screen, blurred for glow, then thrown onto drifting smoke. */
@@ -525,11 +743,11 @@ function initDancer() {
       for (int i = -6; i <= 6; i++) { float k = exp(-float(i * i) / 14.0); c += texture2D(uTex, vUv + uStep * float(i)) * k; w += k; }
       gl_FragColor = c / w; }`);
   const fog = pass({
-    uTex: { value: sharp.texture }, uGlow: { value: glowA.texture }, uTime: time, uBeat: beat, uReveal: reveal,
+    uTex: { value: sharp.texture }, uGlow: { value: glowA.texture }, uTime: time, uBeat: beat, uReveal: reveal, uCharge: charge, uLamp: lamp, uClose: close,
     uFoot: { value: 0 }, uCentre: { value: 0 }, uBoard: { value: new THREE.Vector4() }, uAspect: { value: 1 }, uUnit: { value: 1 },
   }, /* glsl */`
     uniform sampler2D uTex; uniform sampler2D uGlow; uniform float uTime; uniform float uBeat; uniform float uReveal;
-    uniform float uFoot; uniform float uCentre; uniform vec4 uBoard; uniform float uAspect; uniform float uUnit; varying vec2 vUv;
+    uniform float uCharge; uniform float uLamp; uniform float uClose; uniform float uFoot; uniform float uCentre; uniform vec4 uBoard; uniform float uAspect; uniform float uUnit; varying vec2 vUv;
     float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -550,20 +768,23 @@ function initDancer() {
       float density = mix(1.0, 0.3 + 0.95 * wisps, loose);
       vec3 lit = img.rgb * density * 1.12;
       vec3 col = lit / (1.0 + max(lit.r, max(lit.g, lit.b)) * 0.28);   // keep white cloth from burning out
-      col += halo.rgb * (0.2 + 0.5 * wisps) * (1.0 - img.a * 0.65) + halo.a * vec3(0.02, 0.16, 0.34) * wisps * 1.3 * (1.0 - img.a * 0.6);
+      col += halo.rgb * (0.2 + 0.5 * wisps) * mix(1.0, 0.5, uClose) * (1.0 - img.a * 0.65) + halo.a * vec3(0.02, 0.16, 0.34) * wisps * mix(1.3, 0.7, uClose) * (1.0 - img.a * 0.6);
 
       // The board beside her is the light source: a glow around it, and shafts that leave its edge and spread over her.
       // uBoard is left, bottom, right, top in the same units as p.
       float free = 1.0 - img.a;
       vec2 mid = (uBoard.xy + uBoard.zw) * 0.5, size = (uBoard.zw - uBoard.xy) * 0.5;
       vec2 away = abs(p - mid) - size; float d = length(max(away, 0.0));
-      col += vec3(0.16, 0.42, 0.72) * exp(-d * 6.0) * (0.45 + wisps * 0.5) * (0.8 + uBeat * 0.4) * free * uReveal;
+      col += vec3(0.16, 0.42, 0.72) * exp(-d * 6.0) * (0.45 + wisps * 0.5) * (0.8 + uBeat * 0.4) * free * uReveal * uLamp;
       float along = clamp((uBoard.x - p.x) / (uBoard.x + 0.55), 0.0, 1.3);
       float low = mix(uBoard.y, -0.05, along), high = mix(uBoard.w, 1.12, along), ray = (p.y - low) / (high - low);
       float shafts = 0.45 + 0.75 * smoothstep(0.35, 0.75, noise(vec2(ray * 9.0, uTime * 0.25)));
       float beam = step(p.x, uBoard.x) * smoothstep(0.0, 0.16, ray) * smoothstep(1.0, 0.84, ray) * smoothstep(1.3, 0.1, along);
-      col += vec3(0.12, 0.34, 0.6) * beam * shafts * (0.35 + wisps * 0.75) * (0.75 + uBeat * 0.4) * free * uReveal;
-      col += lit * vec3(0.25, 0.5, 0.6) * smoothstep(-0.25, 0.25, p.x) * uReveal;      // the side facing the board catches more light
+      col += vec3(0.12, 0.34, 0.6) * beam * shafts * (0.35 + wisps * 0.75) * (0.75 + uBeat * 0.4) * free * uReveal * uLamp;
+      // After the board is gone she is her own light
+      vec2 heart = (p - vec2(0.0, 0.72)) * vec2(1.0, 0.8);
+      col += vec3(0.1, 0.34, 0.62) * exp(-dot(heart, heart) * 9.0) * (0.2 + wisps) * free * uReveal * ((1.0 - uLamp) * 0.26 + uCharge * 1.3);
+      col += lit * vec3(0.25, 0.5, 0.6) * smoothstep(-0.25, 0.25, p.x) * uReveal * mix(0.35, 1.0, uLamp);      // the side facing the board catches more light
 
       // Smoke pooled on the floor, lit by the figures, with a faint reflection
       float below = -p.y;
@@ -574,32 +795,42 @@ function initDancer() {
 
       col *= 0.97 + 0.03 * sin(uTime * 41.0);
       // Keep the canvas edges invisible
-      col *= smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x) * smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.93, vUv.y);
+      col *= smoothstep(0.0, mix(0.05, 0.3, uClose), vUv.x) * smoothstep(1.0, mix(0.95, 0.7, uClose), vUv.x) * smoothstep(0.0, mix(0.06, 0.34, uClose), vUv.y) * smoothstep(1.0, mix(0.93, 0.7, uClose), vUv.y);
       float solid = img.a * mix(0.55, 0.9, density);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
       gl_FragColor.a = clamp(max(solid, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)) * 0.6), 0.0, 1.0);
     }`);
 
+  let zoom = 0, board4 = null;
+  function frameShot() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    // Headline, Yui, board from left to right. Phones: Yui and the board share the stage above the headline.
+    // When she speaks the camera moves in and puts her in the middle, between the options.
+    const narrow = innerWidth <= 760, z = smooth(zoom), mix = THREE.MathUtils.lerp;
+    const centre = mix(narrow ? 0.34 : 0.64, 0.5, z), room = w * (narrow ? 0.66 : 0.38), wide = 2 * Math.tan(THREE.MathUtils.degToRad(13));
+    const far = (narrow ? 1.12 : 1.27) * Math.max(5.3, 1.75 / (wide * (room / h))), near = Math.max(1.34 / wide, narrow ? 0.72 / (wide * (w / h)) : 0);
+    camera.position.set(0, mix(1.05, 1.3, z), mix(far, near, z)); camera.lookAt(0, mix(narrow ? 0.93 : 0.97, narrow ? 1.15 : 1.1, z), 0);
+    camera.setViewOffset(w, h, -w * (centre - 0.5), 0, w, h);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const foot = new THREE.Vector3(0, 0, 0).project(camera), top = new THREE.Vector3(0, 1.72, 0).project(camera), u = fog.uniforms;
+    u.uFoot.value = foot.y * 0.5 + 0.5; u.uUnit.value = (top.y - foot.y) / 2; u.uAspect.value = w / h;
+    u.uCentre.value = foot.x * 0.5 + 0.5; close.value = z;
+    if (board4 && z < 1) {
+      const k = 1 / (h * u.uUnit.value), x = (px) => (px - u.uCentre.value * w) * k, y = (py) => (h - py - u.uFoot.value * h) * k;
+      u.uBoard.value.set(x(board4[0]), y(board4[3]), x(board4[2]), y(board4[1]));
+    }
+  }
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // Headline, Yui, board from left to right. Phones: Yui and the board share the stage above the headline.
-    const narrow = innerWidth <= 760, centre = narrow ? 0.34 : 0.64, room = w * (narrow ? 0.66 : 0.38);
-    const dist = (narrow ? 1.12 : 1.27) * Math.max(5.3, 1.75 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (room / h)));
-    camera.position.set(0, 1.05, dist); camera.lookAt(0, narrow ? 0.93 : 0.97, 0);
-    camera.setViewOffset(w, h, -w * (centre - 0.5), 0, w, h);
-    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     const pr = renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
     sharp.setSize(W, H);
     glowA.setSize(Math.ceil(W / 5), Math.ceil(H / 5)); glowB.setSize(Math.ceil(W / 5), Math.ceil(H / 5));
-    const foot = new THREE.Vector3(0, 0, 0).project(camera), top = new THREE.Vector3(0, 1.72, 0).project(camera), u = fog.uniforms;
-    u.uFoot.value = foot.y * 0.5 + 0.5; u.uUnit.value = (top.y - foot.y) / 2; u.uAspect.value = w / h;
-    u.uCentre.value = foot.x * 0.5 + 0.5;
-    const b = board.getBoundingClientRect(), c = canvas.getBoundingClientRect(), k = 1 / (h * u.uUnit.value);
-    const x = (px) => (px - c.left - u.uCentre.value * w) * k, y = (py) => (h - (py - c.top) - u.uFoot.value * h) * k;
-    u.uBoard.value.set(x(b.left), y(b.bottom), x(b.right), y(b.top));
+    const b = board.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    board4 = [b.left - c.left, b.top - c.top, b.right - c.left, b.bottom - c.top];
+    frameShot();
   }
   const watch = new ResizeObserver(resize); watch.observe(canvas); watch.observe(board); resize();
 
@@ -615,19 +846,80 @@ function initDancer() {
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
 
+  /* Small human habits: uneven blinks, darting eyes, a head that follows the pointer */
+  const look = { yaw: 0, pitch: 0, eyeX: 0, eyeY: 0, dartX: 0, dartY: 0, next: 0, on: 0 };
+  const lids = { next: 2.5, from: -9, twice: false };
+  const blinkAt = (t) => {
+    if (t > lids.next) { lids.from = t; lids.next = lids.twice ? t + 0.32 : t + 2.1 + Math.random() * 3.6; lids.twice = !lids.twice && Math.random() < 0.18; }
+    const x = t - lids.from; return x < 0.07 ? x / 0.07 : x < 0.11 ? 1 : Math.max(0, 1 - (x - 0.11) / 0.15);
+  };
+  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), turnBy = new THREE.Euler(0, 0, 0, 'YXZ'), at = new THREE.Vector3();
+  const turn = (bone, yaw, pitch) => {              // turn a bone in world directions, on top of the animation
+    bone.parent.getWorldQuaternion(q1); q2.setFromEuler(turnBy.set(pitch, yaw, 0));
+    bone.quaternion.premultiply(q2.multiply(q1)).premultiply(q1.invert()); bone.updateMatrixWorld(true);
+  };
+  const face = (m, name, v) => { const i = m.morphTargetDictionary[name]; if (i !== undefined) m.morphTargetInfluences[i] = v; };
+
+  let dust = null;
+  const prepare = () => { try { dust ??= initDust(); aim(); dust.warm(); } catch (e) { console.warn(e); } };
+  const aim = () => {
+    if (!dust) return; const c = canvas.getBoundingClientRect(), h = document.getElementById('top').getBoundingClientRect();
+    if (dancer) dancer.bones.UpperChest.getWorldPosition(at); else at.set(0, 1.2, 0);
+    at.project(camera); dust.aim.set((at.x * 0.5 + 0.5) * c.width + c.left - h.left, (0.5 - at.y * 0.5) * c.height + c.top - h.top);
+  };
+  if (!reduce) {
+    document.fonts.ready.then(() => setTimeout(prepare, 1200));
+    stage.onLight = () => { prepare(); dust?.start(1); };
+    stage.onBack = () => dust?.start(-1);
+  }
+
+  let pull = 0, coast = 0, lastBeat = 23;                              // pull: 0 the dance, 1 the "Talk" clip
   return function frame(t, dt) {
     if (!visible) return;
     time.value = reduce ? 8 : t;
+    const talking = stage.phase === 'talk', stopped = talking && (reduce || stage.since > TALK.stop);
+    const ease = (v, to, sec) => reduce ? to : clamp(v + Math.sign(to - v) * dt / sec);
+    zoom = ease(zoom, talking && (reduce || stage.since > 1.2) ? 1 : 0, 2.2); frameShot();
+    lamp.value = ease(lamp.value, talking ? 0 : 1, 0.7);
+    pull = ease(pull, stopped ? 1 : 0, 0.95);
+    const arriving = dust ? dust.step(dt) : 0; charge.value += (arriving * (0.8 + 0.2 * Math.sin(t * 23)) - charge.value) * (1 - Math.exp(-dt * 9));
     if (dancer) {
       if (!shownAt) shownAt = t;
       reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.8));
-      // The clip is 64 beats long, one second per beat, so song position maps straight onto it
-      const b = song.beat(dt), k = 1 - Math.exp(-dt * 4);
-      dancer.mixer.setTime(b % BEATS);
-      beat.value = song.playing ? Math.pow(1 - (b % 1), 3) : 0;
+      // The clip is 64 beats long, one second per beat, so song position maps straight onto it.
+      // When she stops, the last beat runs out softly instead of freezing.
+      if (stopped) { coast += dt * 1.86 * Math.pow(1 - pull, 2); } else { if (pull === 0) coast = 0; lastBeat = song.beat(dt); }
+      const b = lastBeat + coast, k = 1 - Math.exp(-dt * 4), w = smooth(pull), c = reduce ? TALK.wait : stage.clip;
+      dancer.dance.time = b % BEATS; dancer.dance.setEffectiveWeight(1 - w);
+      if (talking) dancer.talk.time = c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop;
+      dancer.talk.setEffectiveWeight(w); dancer.mixer.update(0);
+      beat.value = song.playing && !talking ? Math.pow(1 - (b % 1), 3) : 0;
       if (!reduce) {
-        dancer.body.rotation.y += (clamp(pointer.x - 0.28, -1, 1) * 0.2 - dancer.body.rotation.y) * k;
-        for (const m of blinkers) m.morphTargetInfluences[0] = Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.09);
+        // Where to look: the pointer, or on a phone the last touch for a moment, then the visitor
+        const r = canvas.getBoundingClientRect(), idle = performance.now() - pointer.at > (pointer.touch ? 3500 : 12000);
+        dancer.body.updateMatrixWorld(true); dancer.bones.Head.getWorldPosition(at); at.y += 0.06; at.project(camera);
+        const hx = r.left + (at.x * 0.5 + 0.5) * r.width, hy = r.top + (0.5 - at.y * 0.5) * r.height;
+        const wantX = idle ? 0.05 * Math.sin(t * 0.37) : clamp((pointer.px - hx) / (innerWidth * 0.5), -1, 1), wantY = idle ? 0 : clamp((pointer.py - hy) / (innerHeight * 0.6), -1, 1);
+        look.on += ((talking && stage.clip > VOICE.at - 0.2 ? 1 : 0) - look.on) * (1 - Math.exp(-dt * 2.2));
+        look.yaw += (wantX - look.yaw) * (1 - Math.exp(-dt * 3.6)); look.pitch += (wantY - look.pitch) * (1 - Math.exp(-dt * 3.6));
+        if (t > look.next) { look.next = t + 0.5 + Math.random() * 2.2; const far = Math.random() < 0.2 ? 0.05 : 0.018; look.dartX = (Math.random() - 0.5) * far * 2; look.dartY = (Math.random() - 0.5) * far; }
+        const e = 1 - Math.exp(-dt * 20);                               // eyes arrive before the head does
+        look.eyeX += (clamp((wantX - look.yaw) * 0.3 + wantX * 0.1, -0.2, 0.2) + look.dartX - look.eyeX) * e; look.eyeY += (clamp((wantY - look.pitch) * 0.15 + wantY * 0.07, -0.09, 0.09) + look.dartY - look.eyeY) * e;
+        const bodyTurn = talking ? look.yaw * 0.24 * look.on : clamp(pointer.x - 0.28, -1, 1) * 0.2;
+        dancer.body.rotation.y += (bodyTurn - dancer.body.rotation.y) * k; dancer.body.updateMatrixWorld(true);
+        const o = look.on; if (o > 0.002) {
+          turn(dancer.bones.UpperChest, look.yaw * 0.1 * o, look.pitch * 0.02 * o); turn(dancer.bones.Neck, look.yaw * 0.13 * o, look.pitch * 0.05 * o);
+          turn(dancer.bones.Head, look.yaw * 0.2 * o, look.pitch * (look.pitch > 0 ? 0.07 : 0.14) * o);
+          for (const eye of dancer.eyes) { eye.quaternion.copy(eye.userData.rest ??= eye.quaternion.clone()); turn(eye, look.eyeX * o, look.eyeY * o); }
+        }
+        // Eyes close halfway through the head shake, stay closed for the deep breath, then open
+        const rest = talking && stopped ? smooth(clamp((c - 2.3) / 0.35)) * (1 - smooth(clamp((c - VOICE.at + 0.35) / 0.3))) : 0, blink = Math.max(rest, blinkAt(t));
+        const cheer = talking ? smooth(clamp((c - VOICE.at) / 0.4)) : 0, m = stage.mouth;
+        for (const mesh of blinkers) {
+          face(mesh, 'blink', blink); face(mesh, 'smile', 0.28 * cheer * (1 - Math.min(1, m.A + m.O + m.U + m.I)));
+          for (const v in m) face(mesh, v, m[v]);
+          face(mesh, 'O', Math.max(m.O, talking ? 0.3 * smooth(clamp((c - 4.1) / 0.3)) * (1 - smooth(clamp((c - 4.8) / 0.35))) : 0));      // breathing out
+        }
       }
     }
     paint();
@@ -636,15 +928,14 @@ function initDancer() {
 
 let dancerFrame;
 try { dancerFrame = initDancer(); }
-catch (err) { document.documentElement.classList.add('no-3d'); console.error('3D эхлүүлж чадсангүй:', err); }
+catch (err) { stage.onLight = stage.onBack = null; document.documentElement.classList.add('no-3d'); console.error('3D эхлүүлж чадсангүй:', err); }
 
-if (dancerFrame) {
+{
   let prev = performance.now(); const start = prev;
   const loop = (now) => {
     // The first frame timestamp can be earlier than start, so never go negative
-    const dt = clamp((now - prev) / 1000, 0, 0.05); prev = now;
-    const t = Math.max(0, (now - start) / 1000);
-    dancerFrame(t, dt);
+    const dt = clamp((now - prev) / 1000, 0, 0.05), real = clamp((now - prev) / 1000, 0, 0.5); prev = now;
+    stage.step(real); dancerFrame?.(Math.max(0, (now - start) / 1000), dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
