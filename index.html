@@ -146,7 +146,7 @@
   #songPlay i { width: 0; height: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
   #songPlay.playing i { width: 10px; height: 11px; border: 0; border-inline: 3px solid currentColor; }
   .song {
-    position: fixed; right: calc(25% + 150px); bottom: 1.2rem; z-index: 21; width: 236px; padding: 0.5rem;
+    position: fixed; right: calc(25% + 176px); bottom: 1.2rem; z-index: 21; width: 236px; padding: 0.5rem;
     background: rgba(21, 15, 51, 0.95); border: 1px solid rgba(255, 62, 165, 0.5); border-radius: 14px;
   }
   .song[hidden] { display: none; }
@@ -161,7 +161,7 @@
 
   .no-3d .holo { display: none; }
 
-  @media (max-width: 1100px) { .song { right: calc(25% + 105px); width: 216px; } }
+  @media (max-width: 1100px) { .song { right: calc(25% + 138px); width: 216px; } }
   @media (max-width: 760px) {
     .nav ul { gap: 0.9rem; }
     .nav li a { font-size: 0.8rem; white-space: nowrap; }
@@ -180,7 +180,8 @@
     .work li::before, .btn, .work h3 { transition: none; }
   }
 </style>
-<link rel="preload" as="fetch" crossorigin href="models/neon-idol.glb">
+<link rel="preload" as="fetch" crossorigin href="models/duo-a.glb">
+<link rel="preload" as="fetch" crossorigin href="models/duo-b.glb">
 <script type="importmap">
 {
   "imports": {
@@ -330,24 +331,22 @@ const song = (() => {
   };
 })();
 
-/* ================= Hologram dancer ================= */
+/* ================= Hologram duet, projected into fog ================= */
 function initDancer() {
   const wrap = document.getElementById('holo');
   const canvas = document.getElementById('dancer');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true });
+  const light = innerWidth <= 760;            // phones get a lighter version
+  renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.5 : 1.75));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 30);
 
-  const uniforms = { uTime: { value: 0 }, uTop: { value: new THREE.Color(0x4de8ff) }, uLow: { value: new THREE.Color(0xff3ea5) } };
-  let mixer = null, dancer = null, shownAt = 0;
-  const reveal = { value: 0 }, beat = { value: 0 }, blinkers = [];
-  const skinVertex = /* glsl */`
+  const time = { value: 0 }, reveal = { value: 0 }, beat = { value: 0 };
+  const vertexShader = /* glsl */`
     #include <common>
     #include <skinning_pars_vertex>
     #include <morphtarget_pars_vertex>
-    uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
-    float rnd(float x){ return fract(sin(x * 91.7) * 43758.5453); }
+    varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
     void main(){
       #include <beginnormal_vertex>
       #include <skinbase_vertex>
@@ -357,114 +356,166 @@ function initDancer() {
       #include <morphtarget_vertex>
       #include <skinning_vertex>
       vec4 wp = modelMatrix * vec4(transformed, 1.0);
-      float band = floor(wp.y * 14.0);
-      float g = step(0.985, rnd(band + floor(uTime * 11.0) * 3.1));
-      wp.x += g * (rnd(band * 1.7 + uTime) - 0.5) * 0.05;
       vW = wp.xyz; vUv2 = uv;
       vec4 mv = viewMatrix * wp;
       vN = normalize(transformedNormal); vV = normalize(-mv.xyz);
       gl_Position = projectionMatrix * mv;
     }`;
-  const skinFragment = /* glsl */`
-    uniform float uTime; uniform float uReveal; uniform vec3 uTop; uniform vec3 uLow; uniform sampler2D uMap; uniform float uKind; uniform float uBeat;
+  const fragmentShader = /* glsl */`
+    uniform float uReveal; uniform float uBeat; uniform float uKind; uniform float uFabric; uniform sampler2D uMap;
+    uniform vec3 uCrown; uniform vec3 uMid; uniform vec3 uTip;
     varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
-    float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
     void main(){
-      if (vW.y > uReveal * 2.1) discard;
+      if (vW.y > uReveal * 2.3) discard;
       vec4 texel = texture2D(uMap, vUv2);
       if (texel.a < 0.45) discard;
       vec3 tex = texel.rgb;
       float lum = dot(tex, vec3(0.3, 0.59, 0.11));
-      float facing = abs(dot(normalize(vN), normalize(vV)));
-      float rim = pow(1.0 - facing, 2.2);
-      float scan = 0.9 + 0.1 * sin(gl_FragCoord.y * 1.5 - uTime * 9.0);
-      float sweep = smoothstep(0.1, 0.0, abs(fract(vW.y * 0.45 - uTime * 0.22) - 0.5));
-      float grain = 0.86 + 0.14 * hash(floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0));
-      vec3 holo = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
-      // Two-tone cel light from the upper left, so faces and folds stay readable when large
       vec3 nrm = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
-      float cel = uKind < -0.5 ? 0.92 : smoothstep(-0.02, 0.1, dot(nrm, normalize(vec3(-0.45, 0.55, 0.7)))); // the face stays evenly lit
-      vec3 col = tex * tex * mix(vec3(0.34, 0.36, 0.78), vec3(0.74, 0.84, 1.08), cel);     // skin, eyes
-      if (uKind > 1.5) {                                                           // stage dress: pastel fabric lit blue, bright edges
-        col = pow(tex, vec3(2.4)) * mix(vec3(0.16, 0.3, 0.8), vec3(0.42, 0.78, 1.15), cel) + uTop * uBeat * 0.08;
-      } else if (uKind > 0.5) {                                                    // hair: violet-pink running into aqua tips
-        vec3 crown = vec3(0.95, 0.12, 0.72), tip = vec3(0.03, 0.8, 0.95);
-        col = mix(tip, mix(vec3(0.42, 0.2, 1.0), crown, smoothstep(1.25, 1.62, vW.y)), smoothstep(0.7, 1.25, vW.y)) * (mix(0.26, 0.6, cel) + smoothstep(0.1, 0.4, lum) * 1.1 + uBeat * 0.12);
+      float rim = pow(1.0 - abs(dot(nrm, normalize(vV))), 2.2);
+      // Two-tone cel light. Faces (uKind -1) stay evenly lit.
+      float cel = uKind < -0.5 ? 0.92 : smoothstep(-0.02, 0.1, dot(nrm, normalize(vec3(-0.45, 0.55, 0.7))));
+      vec3 cyan = vec3(0.07, 0.8, 1.0);
+      vec3 col = tex * tex * mix(vec3(0.36, 0.4, 0.86), vec3(0.8, 0.9, 1.15), cel);
+      if (uKind > 1.5) {
+        col = pow(tex, vec3(uFabric)) * mix(vec3(0.2, 0.34, 0.85), vec3(0.5, 0.86, 1.25), cel) + cyan * uBeat * 0.08;
+      } else if (uKind > 0.5) {
+        float shine = uFabric < 2.0 ? smoothstep(0.55, 0.95, lum) * 0.55 : smoothstep(0.1, 0.4, lum) * 1.1;
+        col = mix(uTip, mix(uMid, uCrown, smoothstep(1.25, 1.62, vW.y)), smoothstep(0.7, 1.25, vW.y)) * (mix(0.3, 0.66, cel) + shine + uBeat * 0.12);
       }
-      vec3 light3 = (col + holo * (rim * (uKind < -0.5 ? 0.12 : 0.6) + sweep * 0.1)) * scan * grain;
-      light3 *= mix(0.55, 1.0, smoothstep(0.0, 0.4, vW.y)) * (0.95 + 0.05 * sin(uTime * 31.0));
-      float edge = smoothstep(0.08, 0.0, uReveal * 2.1 - vW.y) * step(uReveal, 0.99);
-      gl_FragColor = vec4(light3 + uTop * edge, 1.0);
-      gl_FragColor.a = 0.9; // nearly solid, otherwise stacked layers add up and wash out the face
-      #include <colorspace_fragment>
+      col += mix(vec3(1.0, 0.1, 0.5), cyan, smoothstep(0.1, 0.95, vW.y)) * rim * (uKind < -0.5 ? 0.1 : 0.55);
+      gl_FragColor = vec4(col + cyan * smoothstep(0.1, 0.0, uReveal * 2.3 - vW.y) * step(uReveal, 0.99), 1.0);
     }`;
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('models/neon-idol.glb', (gltf) => {
-    dancer = gltf.scene;
-    const skinned = [];
-    const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
-    dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
-    for (const mesh of skinned) {
-      mesh.material = new THREE.ShaderMaterial({
-        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map || plain }, uBeat: beat, uKind: { value: /HAIR/.test(mesh.material.name) ? 1 : /CLOTH/.test(mesh.material.name) ? 2 : /FACE|EYE|Face/.test(mesh.material.name) ? -1 : 0 } },
-        vertexShader: skinVertex, fragmentShader: skinFragment, transparent: true, premultipliedAlpha: true,
-      });
-      mesh.frustumCulled = false;
-      if (mesh.morphTargetInfluences) blinkers.push(mesh);
-    }
-    const box = new THREE.Box3().setFromObject(dancer);
-    dancer.scale.multiplyScalar(1.72 / (box.max.y - box.min.y));
-    dancer.position.y = 0.09;
-    scene.add(dancer);
-    mixer = new THREE.AnimationMixer(dancer);
-    mixer.clipAction(gltf.animations[0]).play();
-    if (reduce) mixer.update(1.2);
-  }, undefined, (err) => { console.warn('Бүжигчний загвар ачаалагдсангүй:', err); });
 
-  // Drifting mist the figure is projected into
-  const MIST = 60;
-  const mistGeo = new THREE.BufferGeometry();
-  const seeds = new Float32Array(MIST * 3);
-  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
-  mistGeo.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
-  const mist = new THREE.Points(mistGeo, new THREE.ShaderMaterial({
-    uniforms: { ...uniforms, uPx: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    vertexShader: `uniform float uTime; uniform float uPx; varying float vA; varying float vH;
-      void main(){ float life = fract(position.y + uTime * (0.035 + position.x * 0.04)); float a = position.x * 6.283 + uTime * 0.25;
-        float r = 0.15 + position.z * 0.45; vec3 p = vec3(cos(a) * r, 0.05 + life * 1.9, sin(a) * r);
-        vA = sin(life * 3.1416) * (0.4 + 0.6 * position.z); vH = life;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = uPx * (0.16 + position.z * 0.16); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 uTop; uniform vec3 uLow; varying float vA; varying float vH;
-      void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.0) * vA * 0.15; gl_FragColor = vec4(mix(uLow, uTop, smoothstep(0.0, 0.5, vH)), a); }`,
-  }));
-  mist.frustumCulled = false; scene.add(mist);
+  // Two original characters. Hair colours run crown, middle, tip.
+  const CAST = [
+    { file: 'models/duo-a.glb', x: -0.48, fabric: 2.4, hair: [[0.95, 0.12, 0.72], [0.42, 0.2, 1.0], [0.03, 0.8, 0.95]] },
+    { file: 'models/duo-b.glb', x: 0.48, fabric: 1.25, hair: [[0.03, 0.3, 1.0], [0.0, 0.62, 1.0], [0.4, 0.95, 1.0]] },
+  ];
+  const duo = [], blinkers = [];
+  let shownAt = 0;
+  const plain = new THREE.DataTexture(new Uint8Array([90, 110, 130, 255]), 1, 1); plain.needsUpdate = true;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  Promise.allSettled(CAST.map((c) => loader.loadAsync(c.file))).then((results) => {
+    results.forEach((res, i) => {
+      if (res.status === 'rejected') { console.warn('Бүжигчний загвар ачаалагдсангүй:', res.reason); return; }
+      const c = CAST[i], body = res.value.scene, skinned = [];
+      body.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
+      for (const mesh of skinned) {
+        const name = mesh.material.name;
+        const kind = /HAIR/.test(name) ? 1 : /CLOTH/.test(name) ? 2 : /FACE|EYE|Face/.test(name) ? -1 : 0;
+        mesh.material = new THREE.ShaderMaterial({
+          uniforms: { uReveal: reveal, uBeat: beat, uMap: { value: mesh.material.map || plain }, uKind: { value: kind }, uFabric: { value: c.fabric },
+            uCrown: { value: new THREE.Vector3(...c.hair[0]) }, uMid: { value: new THREE.Vector3(...c.hair[1]) }, uTip: { value: new THREE.Vector3(...c.hair[2]) } },
+          vertexShader, fragmentShader, side: THREE.DoubleSide,
+        });
+        mesh.frustumCulled = false;
+        if (mesh.morphTargetInfluences) blinkers.push(mesh);
+      }
+      const box = new THREE.Box3().setFromObject(body);
+      body.scale.multiplyScalar(1.72 / (box.max.y - box.min.y));
+      body.position.set(c.x, 0, 0);
+      scene.add(body);
+      const mixer = new THREE.AnimationMixer(body);
+      mixer.clipAction(res.value.animations[0]).play();
+      if (reduce) mixer.setTime(4);
+      duo.push({ body, mixer });
+    });
+  });
 
-  // Projector base and light cone
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.07, 40), new THREE.MeshBasicMaterial({ color: 0x0f0c24 }));
-  base.position.y = 0.035; scene.add(base);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.012, 8, 56), new THREE.MeshBasicMaterial({ color: 0x4de8ff }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.075; scene.add(ring);
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.78, 2.1, 48, 1, true), new THREE.ShaderMaterial({
-    uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: `varying float vH; void main(){ vH = position.y / 2.1 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uTop; varying float vH; void main(){ float a = pow(vH, 2.6) * 0.17 * (0.9 + 0.1 * sin(uTime * 23.0)); gl_FragColor = vec4(uTop, a); }`,
-  }));
-  cone.rotation.x = Math.PI; cone.position.y = 1.12; scene.add(cone);
+  /* The figures are drawn off screen, blurred for glow, then thrown onto drifting smoke. */
+  const target = (samples) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples });
+  const sharp = target(light ? 2 : 4), glowA = target(0), glowB = target(0);
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+  const pass = (uniforms, frag) => new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: frag });
+  const blur = pass({ uTex: { value: null }, uStep: { value: new THREE.Vector2() } }, /* glsl */`
+    uniform sampler2D uTex; uniform vec2 uStep; varying vec2 vUv;
+    void main(){ vec4 c = vec4(0.0); float w = 0.0;
+      for (int i = -6; i <= 6; i++) { float k = exp(-float(i * i) / 14.0); c += texture2D(uTex, vUv + uStep * float(i)) * k; w += k; }
+      gl_FragColor = c / w; }`);
+  const fog = pass({
+    uTex: { value: sharp.texture }, uGlow: { value: glowA.texture }, uTime: time, uBeat: beat, uReveal: reveal,
+    uFoot: { value: 0 }, uLamp: { value: new THREE.Vector2() }, uAspect: { value: 1 }, uUnit: { value: 1 },
+  }, /* glsl */`
+    uniform sampler2D uTex; uniform sampler2D uGlow; uniform float uTime; uniform float uBeat; uniform float uReveal;
+    uniform float uFoot; uniform vec2 uLamp; uniform float uAspect; uniform float uUnit; varying vec2 vUv;
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+    float smoke(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+    void main(){
+      // World-like units: 1.0 is one figure height, measured from between the dancers' feet
+      vec2 p = vec2((vUv.x - uLamp.x) * uAspect, vUv.y - uFoot) / uUnit;
+      vec2 drift = vec2(uTime * 0.05, -uTime * 0.16);
+      float warp = smoke(p * 1.6 + drift.yx);
+      float s1 = smoke(p * 2.3 + drift + warp * 1.4), s2 = smoke(p * 6.0 + drift * 2.2 - warp);
+      float wisps = smoothstep(0.25, 0.75, s1 * 0.65 + s2 * 0.35);
+
+      // The image wavers where smoke moves, more at the hem and hair ends than on the faces
+      float loose = mix(1.0, 0.22, smoothstep(0.55, 0.85, p.y));
+      vec2 bend = (vec2(s2, s1) - 0.47) * 0.022 * loose * uUnit; bend.x /= uAspect;
+      vec4 img = texture2D(uTex, vUv + bend);
+      vec4 halo = texture2D(uGlow, vUv + bend * 2.0);
+      float density = mix(1.0, 0.3 + 0.95 * wisps, loose);
+      vec3 lit = img.rgb * density * 1.12;
+      vec3 col = lit / (1.0 + max(lit.r, max(lit.g, lit.b)) * 0.28);   // keep white cloth from burning out
+      col += halo.rgb * (0.2 + 0.5 * wisps) + halo.a * vec3(0.02, 0.16, 0.34) * wisps * 1.3;
+
+      // Projector behind them: small hard lamp, soft flare, and a fan of light in the smoke
+      vec2 q = vec2(p.x, p.y - (uLamp.y - uFoot) / uUnit); float d = length(q);
+      float free = 1.0 - img.a;
+      float lamp = smoothstep(0.032, 0.02, d) * 1.1 + 0.0035 / (d * d + 0.004) + smoothstep(0.004, 0.0, abs(d - 0.047)) * 0.35;
+      float fan = smoothstep(0.62, 0.0, abs(q.x) / (0.25 - q.y * 0.85 + 0.001)) * smoothstep(0.16, -0.05, q.y) * smoothstep(-1.15, 0.0, q.y);
+      col += vec3(0.62, 0.86, 1.0) * lamp * free * (0.8 + uBeat * 0.35) * uReveal;
+      col += vec3(0.05, 0.22, 0.42) * max(fan, 0.0) * wisps * 0.55 * free * uReveal;
+
+      // Smoke pooled on the floor, lit by the figures, with a faint reflection
+      float below = -p.y;
+      vec4 mirror = texture2D(uGlow, vec2(vUv.x + bend.x * 3.0, 2.0 * uFoot - vUv.y));
+      col += mirror.rgb * smoothstep(-0.01, 0.05, below) * exp(-below * 7.0) * 0.5;
+      float pool = exp(-pow(p.x / 0.75, 2.0) - pow((p.y + 0.01) / 0.09, 2.0));
+      col += vec3(0.1, 0.36, 0.62) * pool * (0.25 + wisps * 0.75) * (0.7 + uBeat * 0.3) * uReveal;
+
+      col *= 0.97 + 0.03 * sin(uTime * 41.0);
+      // Keep the canvas edges invisible
+      col *= smoothstep(0.0, 0.05, vUv.x) * smoothstep(1.0, 0.95, vUv.x) * smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.93, vUv.y);
+      float solid = img.a * mix(0.55, 0.9, density);
+      gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
+      gl_FragColor.a = clamp(max(solid, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)) * 0.6), 0.0, 1.0);
+    }`);
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // Wide screens: figure sits in the right half, beside the headline. Phones: centred above it.
-    const narrow = innerWidth <= 760;
-    camera.position.set(0, 1.12, narrow ? 5.4 : 5.1); camera.lookAt(0, narrow ? 0.93 : 0.95, 0);
+    // Wide screens: the pair sits in the right half, beside the headline. Phones: centred above it.
+    const narrow = innerWidth <= 760, half = narrow ? w : w / 2;
+    const dist = Math.max(5.3, 2.25 / (2 * Math.tan(THREE.MathUtils.degToRad(13)) * (half / h)));
+    camera.position.set(0, 1.05, dist); camera.lookAt(0, narrow ? 0.93 : 0.88, 0);
     if (narrow) camera.clearViewOffset(); else camera.setViewOffset(w, h, -w * 0.25, 0, w, h);
-    camera.updateProjectionMatrix();
-    mist.material.uniforms.uPx.value = h * renderer.getPixelRatio();
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const pr = renderer.getPixelRatio(), W = Math.round(w * pr), H = Math.round(h * pr);
+    sharp.setSize(W, H);
+    glowA.setSize(Math.ceil(W / 5), Math.ceil(H / 5)); glowB.setSize(Math.ceil(W / 5), Math.ceil(H / 5));
+    const foot = new THREE.Vector3(0, 0, 0).project(camera), top = new THREE.Vector3(0, 1.72, 0).project(camera), u = fog.uniforms;
+    u.uFoot.value = foot.y * 0.5 + 0.5; u.uUnit.value = (top.y - foot.y) / 2; u.uAspect.value = w / h;
+    u.uLamp.value.set(foot.x * 0.5 + 0.5, u.uFoot.value + u.uUnit.value * 0.9);
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
-  let danceBeat = 0;
-  let on = true;
+  const draw = (material, out) => { quad.material = material; renderer.setRenderTarget(out); renderer.render(quad, quadCam); };
+  const blurPass = (from, to, x, y) => { blur.uniforms.uTex.value = from.texture; blur.uniforms.uStep.value.set(x, y); draw(blur, to); };
+  function paint() {
+    renderer.setRenderTarget(sharp); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+    const x = 1.3 / glowA.width, y = 1.3 / glowA.height;
+    blurPass(sharp, glowB, x, 0); blurPass(glowB, glowA, 0, y);
+    draw(fog, null);
+  }
+
+  let danceBeat = 0, on = true, visible = true;
   const btn = document.getElementById('holoToggle');
   btn.addEventListener('click', () => {
     on = !on; wrap.classList.toggle('off', !on);
@@ -472,33 +523,25 @@ function initDancer() {
     const label = on ? 'Голограмыг унтраах' : 'Голограмыг асаах';
     btn.setAttribute('aria-label', label); btn.title = label;
   });
-
-  let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
 
   return function frame(t, dt) {
-    if (!on) return;
-    if (!visible) { song.beat(dt); return; }
-    uniforms.uTime.value = reduce ? 0 : t;
-    if (mixer) {
+    const songBeat = song.beat(dt);
+    if (!on || !visible) return;
+    time.value = reduce ? 8 : t;
+    if (duo.length) {
       if (!shownAt) shownAt = t;
-      reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.6));
-      // The clip is 32 beats long, one second per beat, so song position maps straight onto it
-      const songBeat = song.beat(dt);
+      reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.8));
+      // The clips are 32 beats long, one second per beat, so song position maps straight onto them
       if (songBeat !== null) danceBeat = songBeat; else danceBeat += dt * 1.6;
       if (!reduce) {
-        mixer.setTime(((danceBeat % 32) + 32) % 32);
         beat.value = songBeat === null ? 0 : Math.pow(1 - (((danceBeat % 1) + 1) % 1), 3);
-        ring.scale.setScalar(1 + beat.value * 0.12);
-        // She turns a little towards the pointer
-        dancer.rotation.y += (clamp(pointer.x - 0.4, -1, 1) * 0.3 - dancer.rotation.y) * (1 - Math.exp(-dt * 4));
-        const wink = Math.max(0, 1 - Math.abs((t % 3.7) - 3.5) / 0.09);
-        for (const m of blinkers) m.morphTargetInfluences[0] = wink;
+        const turn = clamp(pointer.x - 0.4, -1, 1) * 0.2, k = 1 - Math.exp(-dt * 4);
+        for (const d of duo) { d.mixer.setTime(((danceBeat % 32) + 32) % 32); d.body.rotation.y += (turn - d.body.rotation.y) * k; }
+        blinkers.forEach((m, i) => { m.morphTargetInfluences[0] = Math.max(0, 1 - Math.abs(((t + (i % 2) * 1.3) % 3.7) - 3.5) / 0.09); });
       }
-      renderer.render(scene, camera);
-      return;
     }
-    renderer.render(scene, camera);
+    paint();
   };
 }
 
