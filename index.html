@@ -142,6 +142,11 @@
 
   /* The artist's own SoundCloud player, as its slim bar: sound without a video */
   .song { position: fixed; z-index: 5; right: 1rem; bottom: 1rem; width: 246px; padding: 0.55rem 0.75rem 0.6rem 0.6rem; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 0.65rem; align-items: center; background: rgba(9, 7, 23, 0.92); border: 1px solid rgba(77, 232, 255, 0.35); border-radius: 14px; }
+  /* Shown only while the browser is holding the sound back; a tap anywhere, this line included, starts the song */
+  .song .wake { position: absolute; right: 0; bottom: calc(100% + 0.6rem); width: max-content; max-width: 100%; margin: 0; padding: 0.5rem 0.8rem; display: block; pointer-events: none; font-size: 0.86rem; line-height: 1.35; color: var(--fog); background: rgba(9, 7, 23, 0.92); border: 1px solid var(--holo); border-radius: 12px; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+  .song.asks .wake { opacity: 1; visibility: visible; } .song.asks button { animation: asks 1.8s ease-out infinite; }
+  @keyframes asks { from { box-shadow: 0 0 0 0 rgba(255, 62, 165, 0.65); } to { box-shadow: 0 0 0 16px rgba(255, 62, 165, 0); } }
+  @media (prefers-reduced-motion: reduce) { .song.asks button { animation: none; } }
   .song p { margin: 0 0 0.4rem; max-width: none; font-size: 0.82rem; line-height: 1.3; color: var(--fog-dim); display: flex; justify-content: space-between; gap: 0.6rem; }
   .song button { grid-row: 1 / 3; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(120, 18, 80, 0.75); border: 1px solid var(--pink); }
   .song button:hover { box-shadow: 0 0 16px rgba(255, 62, 165, 0.6); }
@@ -330,9 +335,10 @@
   <div class="hero-copy">
     <h1 class="melts">Санааг ажилладаг систем болгоно</h1>
     <div class="song" id="songCard">
+      <p class="wake" role="status">Дарж дуутай үзээрэй</p>
       <button type="button" id="toggle" aria-label="Дууг асаах"><i aria-hidden="true"></i></button>
       <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a> <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга"></p>
-      <iframe id="songFrame" title="wiv, «i love u.» дуу, SoundCloud тоглуулагч" allow="autoplay; encrypted-media" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/wivmusic/i-love-u&amp;color=%234de8ff&amp;inverse=true&amp;auto_play=false&amp;show_user=true"></iframe>
+      <iframe id="songFrame" title="wiv, «i love u.» дуу, SoundCloud тоглуулагч" allow="autoplay; encrypted-media" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/wivmusic/i-love-u&amp;color=%234de8ff&amp;inverse=true&amp;auto_play=false&amp;show_user=true"></iframe>
     </div>
     <p class="melts">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
   </div>
@@ -435,14 +441,15 @@ const song = (() => {
   let danced = 23;                             // beat 23 is a calm standing pose
   const show = () => {
     const on = dancing && !muted; toggle.classList.toggle('on', on); toggle.setAttribute('aria-label', on ? 'Дууг зогсоох' : 'Дууг асаах');
+    $('songCard').classList.toggle('asks', dancing && muted && trying);
   };
   let fading = 0, rested = false, quiet = 0;   // quiet: until then a late start of the song is refused, so it cannot talk over her
   const attempt = () => { widget?.setVolume(Number(volume.value)); widget?.play(); };
   const hush = () => { trying = false; clearTimeout(waiting); held = performance.now(); heard = null; widget?.pause(); };
   const sing = () => {
     trying = false; clearTimeout(waiting); held = -1e9;
-    // No sound after a while (blocked or offline): she dances anyway and the player offers the sound
-    waiting = setTimeout(() => { if (!heard) { dancing = true; muted = true; hush(); show(); } }, 6000);
+    // No sound after a while (blocked or slow): she dances anyway, and a late start or another tap still brings the song
+    waiting = setTimeout(() => { if (!heard) { dancing = true; muted = true; invite(); } }, 6000);
     attempt();
   };
   const setMuted = (m) => {
@@ -451,7 +458,11 @@ const song = (() => {
   };
 
   const api = document.createElement('script'); api.src = 'https://w.soundcloud.com/player/api.js';
+  // The player announces that it is ready only once, so it is loaded after the script that listens for it
+  const frame = $('songFrame'), load = () => { frame.src = frame.dataset.src; };
+  api.onerror = load;
   api.onload = () => {
+    load();
     const w = SC.Widget('songFrame'), E = SC.Widget.Events;
     w.bind(E.READY, () => {
       widget = w; w.getDuration((ms) => { length = ms; });
@@ -491,21 +502,19 @@ const song = (() => {
     if (navigator.userActivation?.hasBeenActive) return true;
     try { const c = new AudioContext(), ok = c.state === 'running'; c.close(); return ok; } catch { return false; }
   };
+  const kinds = ['mousedown', 'click', 'keydown', 'touchend'];
+  const onTap = (e) => {
+    if (e.type === 'keydown' && ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;            // a scroll, not a tap
+    if (e.target.closest?.('.song')) return;                                    // the controls speak for themselves
+    kinds.forEach((k) => removeEventListener(k, onTap, true));
+    if (muted && dancing && trying) setMuted(false);
+  };
+  const invite = () => { trying = true; kinds.forEach((k) => addEventListener(k, onTap, { capture: true })); show(); };
   const autoStart = () => {
     if (touched || dancing || document.hidden) return;
     muted = !mayPlaySound() || volume.value === '0';
-    if (muted && volume.value !== '0') {
-      trying = true;
-      const kinds = ['mousedown', 'click', 'keydown', 'touchend'];
-      const on = (e) => {
-        if (e.type === 'keydown' && ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(e.key)) return;
-        if (navigator.userActivation && !navigator.userActivation.isActive) return;            // a scroll, not a tap
-        if (e.target.closest?.('.song')) return;                                    // the controls speak for themselves
-        kinds.forEach((k) => removeEventListener(k, on, true));
-        if (muted && dancing) setMuted(false);
-      };
-      kinds.forEach((k) => addEventListener(k, on, { capture: true }));
-    }
+    if (muted && volume.value !== '0') invite();
     start(); if (trying) attempt();
   };
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
