@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeframe Systems — AI хөгжүүлэлт, IT шийдэл</title>
+<meta name="description" content="Ridgeframe Systems ХХК — AI хөгжүүлэлт, IT шийдэл, онлайн худалдааны платформ бүтээдэг баг.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #090717;
+    --dusk: #150f33;
+    --haze: #3a2386;
+    --holo: #4de8ff;
+    --pink: #ff3ea5;
+    --sodium: #ffb347;
+    --fog: #ece9ff;
+    --fog-dim: #a9a3cf;
+    --line: rgba(236, 233, 255, 0.14);
+    --display: "Unbounded", "Golos Text", system-ui, sans-serif;
+    --body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --wrap: min(1120px, 100% - 3rem);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--night);
+    color: var(--fog);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--holo); outline-offset: 4px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.12; letter-spacing: -0.01em; }
+  p { margin: 0; }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: absolute; inset: 0 0 auto 0; z-index: 5;
+    width: var(--wrap); margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: 1.5rem;
+  }
+  .brand { font-family: var(--display); font-weight: 800; font-size: 1.05rem; text-decoration: none; letter-spacing: 0.01em; }
+  .brand span { color: var(--holo); }
+  .nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+  .nav li a { text-decoration: none; color: var(--fog-dim); font-size: 0.95rem; transition: color .2s; }
+  .nav li a:hover { color: var(--fog); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid; align-items: center;
+    background:
+      radial-gradient(60% 55% at 72% 42%, rgba(58, 35, 134, 0.75), transparent 70%),
+      radial-gradient(40% 30% at 78% 100%, rgba(255, 179, 71, 0.22), transparent 70%),
+      radial-gradient(35% 40% at 0% 80%, rgba(255, 62, 165, 0.16), transparent 70%),
+      linear-gradient(180deg, var(--night), var(--dusk));
+    overflow: hidden;
+  }
+  #robot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-copy { position: relative; z-index: 2; width: var(--wrap); margin-inline: auto; pointer-events: none; padding-block: 7rem 4rem; }
+  .hero-copy > * { pointer-events: auto; max-width: 34rem; }
+  .hero h1 {
+    font-weight: 800;
+    font-size: clamp(2.1rem, 4.6vw, 4.1rem);
+    text-wrap: balance;
+    text-shadow: 0 0 42px rgba(77, 232, 255, 0.28);
+  }
+  .hero p { margin-top: 1.5rem; color: var(--fog-dim); font-size: 1.15rem; max-width: 30rem; }
+  .actions { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .btn {
+    display: inline-block; text-decoration: none; font-weight: 600; font-size: 1rem;
+    padding: 0.85rem 1.5rem; border-radius: 999px;
+    border: 1px solid var(--line);
+    transition: box-shadow .25s, border-color .25s, background .25s;
+  }
+  .btn.primary { background: var(--holo); color: #05121a; border-color: transparent; }
+  .btn.primary:hover { box-shadow: 0 0 0 4px rgba(77, 232, 255, 0.18), 0 0 34px rgba(77, 232, 255, 0.55); }
+  .btn.ghost:hover { border-color: var(--pink); box-shadow: 0 0 26px rgba(255, 62, 165, 0.35); }
+  .hero .hint { margin-top: 2.5rem; color: var(--fog-dim); font-size: 0.88rem; opacity: .8; }
+
+  /* ---------- Sections ---------- */
+  .section { width: var(--wrap); margin-inline: auto; padding-block: clamp(4.5rem, 10vw, 8rem); }
+  .section h2 { font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.5rem); max-width: 22ch; }
+  .lead { margin-top: 1.25rem; color: var(--fog-dim); max-width: 38rem; }
+
+  .work { margin-top: 3.5rem; list-style: none; padding: 0; }
+  .work li {
+    --hue: var(--holo);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem 3rem;
+    padding-block: 2rem; border-top: 1px solid var(--line);
+    position: relative;
+  }
+  .work li:last-child { border-bottom: 1px solid var(--line); }
+  .work li::before {
+    content: ""; position: absolute; left: 0; top: -1px; height: 1px; width: 0;
+    background: var(--hue); box-shadow: 0 0 14px var(--hue);
+    transition: width .45s cubic-bezier(.2,.7,.2,1);
+  }
+  .work li:hover::before { width: 100%; }
+  .work h3 { font-weight: 600; font-size: clamp(1.15rem, 2vw, 1.6rem); transition: color .25s, text-shadow .25s; }
+  .work li:hover h3 { color: var(--hue); text-shadow: 0 0 24px color-mix(in srgb, var(--hue) 55%, transparent); }
+  .work p { color: var(--fog-dim); max-width: 34rem; }
+
+  .next {
+    border-radius: 28px;
+    padding: clamp(2rem, 5vw, 4rem);
+    background:
+      radial-gradient(70% 120% at 100% 0%, rgba(255, 179, 71, 0.2), transparent 60%),
+      radial-gradient(60% 100% at 0% 100%, rgba(255, 62, 165, 0.16), transparent 60%),
+      var(--dusk);
+    border: 1px solid var(--line);
+  }
+  .next h2 { max-width: 20ch; }
+  .next p { margin-top: 1.25rem; color: var(--fog-dim); max-width: 36rem; }
+
+  .contact { text-align: left; }
+  .contact .actions { margin-top: 2rem; }
+  .note { margin-top: 1rem; color: var(--fog-dim); font-size: 0.95rem; }
+
+  footer { border-top: 1px solid var(--line); }
+  footer div { width: var(--wrap); margin-inline: auto; padding-block: 2rem 7rem; color: var(--fog-dim); font-size: 0.9rem; }
+
+  /* ---------- Hologram ---------- */
+  .holo {
+    position: fixed; right: 0.5rem; bottom: 0; z-index: 20;
+    width: 250px; height: 375px; pointer-events: none;
+  }
+  .holo canvas {
+    width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0 0 8px rgba(77, 232, 255, 0.6)) drop-shadow(0 0 30px rgba(255, 62, 165, 0.35));
+  }
+  .holo.off canvas { visibility: hidden; }
+  .holo button {
+    pointer-events: auto; position: absolute; right: 0.4rem; bottom: 0.5rem;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(9, 7, 23, 0.7); color: var(--holo);
+    border: 1px solid rgba(77, 232, 255, 0.45); cursor: pointer;
+    font: 600 0.8rem/1 var(--body);
+  }
+  .holo button:hover { box-shadow: 0 0 16px rgba(77, 232, 255, 0.6); }
+
+  .no-3d #robot, .no-3d .holo { display: none; }
+
+  @media (max-width: 760px) {
+    .nav ul { gap: 0.9rem; }
+    .nav li a { font-size: 0.8rem; white-space: nowrap; }
+    .brand { font-size: 0.9rem; }
+    .nav li:nth-child(2) { display: none; }
+    .hero { align-items: end; }
+    .hero-copy { padding-block: 56svh 4.5rem; }
+    .hero p { font-size: 1.05rem; }
+    .hint { display: none; }
+    .work li { grid-template-columns: 1fr; }
+    .holo { width: 130px; height: 195px; right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .work li::before, .btn, .work h3 { transition: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <nav class="nav" aria-label="Үндсэн цэс">
+    <a class="brand" href="#top">Ridgeframe<span>.</span></a>
+    <ul>
+      <li><a href="#work">Чиглэл</a></li>
+      <li><a href="#next">AI бүтээгдэхүүн</a></li>
+      <li><a href="#contact">Холбогдох</a></li>
+    </ul>
+  </nav>
+
+  <canvas id="robot" aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <h1>Санааг ажилладаг систем болгоно</h1>
+    <p>Ridgeframe Systems бол AI хөгжүүлэлт, IT шийдэл, онлайн худалдааны платформ бүтээдэг баг.</p>
+    <div class="actions">
+      <a class="btn primary" href="#work">Чиглэлүүдийг үзэх</a>
+      <a class="btn ghost" href="#contact">Холбогдох</a>
+    </div>
+    <p class="hint">Хулганаа хөдөлгөөд үзээрэй, робот таныг дагаж харна.</p>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="work">
+    <h2>Бид юу хийдэг вэ</h2>
+    <p class="lead">Нэг багт төсөл бичдэг, код бичдэг, худалдаа хийдэг хүмүүс хамт суудаг. Тиймээс санаанаас эхлээд ажиллаж буй бүтээгдэхүүн хүртэл нэг дороос гарна.</p>
+    <ul class="work">
+      <li style="--hue: var(--holo)">
+        <h3>AI хөгжүүлэлт</h3>
+        <p>Хиймэл оюун дээр суурилсан туслах, автоматжуулалт, ухаалаг систем хөгжүүлнэ. Байгаа ажлын урсгалд тань AI-г холбож өгнө.</p>
+      </li>
+      <li style="--hue: var(--pink)">
+        <h3>IT баг</h3>
+        <p>Вэб сайт, апп, дотоод систем хийж, ашиглалтад оруулсны дараа ч ажиллагааг нь хариуцна.</p>
+      </li>
+      <li style="--hue: var(--sodium)">
+        <h3>Платформ, онлайн худалдаа</h3>
+        <p>Онлайн дэлгүүр, борлуулалтын платформ босгож, бараа бүтээгдэхүүнийг цахимаар худалдана.</p>
+      </li>
+      <li style="--hue: #b79bff">
+        <h3>Төсөл, шинэ санаа</h3>
+        <p>Шинэ санааг төсөл болгон бичиж, тооцоолж, багаараа хэрэгжүүлнэ.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="next" style="padding-top: 0">
+    <div class="next">
+      <h2>Дараагийн алхам бол AI дээр суурилсан өөрийн бүтээгдэхүүн</h2>
+      <p>Захиалгат ажлаас гадна бид хиймэл оюунаар ажилладаг бараа бүтээгдэхүүнээ өөрсдөө гаргахаар ажиллаж байна. Эхний бүтээгдэхүүнүүдийг энэ хуудсанд танилцуулна.</p>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" style="padding-top: 0">
+    <h2>Хамтарч ажиллах уу?</h2>
+    <p class="lead">Төсөл, систем, онлайн худалдаа, AI шийдлийн талаар ярилцъя.</p>
+    <p class="note">Имэйл, утасны мэдээлэл удахгүй энд нэмэгдэнэ.</p>
+  </section>
+</main>
+
+<footer><div>© 2026 Ridgeframe Systems ХХК</div></footer>
+
+<div class="holo" id="holo">
+  <canvas id="dancer" aria-hidden="true"></canvas>
+  <button type="button" id="holoToggle" aria-pressed="true" aria-label="Голограмыг унтраах" title="Голограмыг унтраах">⏻</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (x) => x * x * (3 - 2 * x);
+const mix = (a, b, k) => a + (b - a) * k;
+
+const mouse = { x: innerWidth * 0.3, y: innerHeight * 0.5, last: -1e9 };
+addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.last = performance.now(); }, { passive: true });
+
+/* ================= Robot ================= */
+function initRobot() {
+  const canvas = document.getElementById('robot');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.28;
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  camera.position.set(0, 0, 8.5);
+
+  const cyan = new THREE.PointLight(0x4de8ff, 60, 0, 2); cyan.position.set(-4.5, 2.2, 3.5);
+  const pink = new THREE.PointLight(0xff3ea5, 70, 0, 2); pink.position.set(4.5, 0.5, 2.5);
+  const amber = new THREE.PointLight(0xffb347, 30, 0, 2); amber.position.set(1, -3.5, 2.5);
+  const key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(0.5, 3, 5);
+  scene.add(cyan, pink, amber, key);
+
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xe4e1f6, roughness: 0.32, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1a1634, roughness: 0.38, metalness: 0.75 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x05040c, roughness: 0.08, metalness: 0.4, clearcoat: 1 });
+  const glow = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+  const eyeMat = glow(0x6ff0ff), pinkMat = glow(0xff4fb0), amberMat = glow(0xffc266);
+
+  const rig = new THREE.Group(); scene.add(rig);
+
+  // Torso
+  const torso = new THREE.Group(); rig.add(torso);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(2.3, 1.7, 1.3, 8, 0.55), shell); body.position.y = -1.55; torso.add(body);
+  const panel = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.42, 0.12, 4, 0.06), glass); panel.position.set(0, -1.3, 0.62); torso.add(panel);
+  const bars = [];
+  for (let i = 0; i < 7; i++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.02), i % 3 === 1 ? pinkMat : eyeMat);
+    bar.position.set(-0.33 + i * 0.11, -1.3, 0.69); torso.add(bar); bars.push(bar);
+  }
+  for (const sx of [-1, 1]) {
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.46, 32, 24), dark); shoulder.position.set(sx * 1.32, -1.15, 0); torso.add(shoulder);
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.2, 8, 24), shell); arm.position.set(sx * 1.45, -2.05, 0); torso.add(arm);
+  }
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.5, 32), dark); neck.position.y = -0.55; torso.add(neck);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 12, 48), pinkMat); collar.rotation.x = Math.PI / 2; collar.position.y = -0.7; torso.add(collar);
+
+  // Head (pivots at the neck)
+  const head = new THREE.Group(); head.position.y = -0.35; rig.add(head);
+  const skull = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.3, 1.35, 8, 0.5), shell); skull.position.y = 0.72; head.add(skull);
+  const visor = new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.7, 0.3, 8, 0.15), glass); visor.position.set(0, 0.72, 0.56); head.add(visor);
+  const eyes = new THREE.Group(); eyes.position.set(0, 0.72, 0.72); head.add(eyes);
+  const eyeGeo = new RoundedBoxGeometry(0.2, 0.34, 0.03, 4, 0.1);
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.x = -0.3;
+  const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.x = 0.3;
+  eyes.add(eyeL, eyeR);
+  const eyeLight = new THREE.PointLight(0x4de8ff, 1.2, 3, 2); eyeLight.position.set(0, 0.72, 1.1); head.add(eyeLight);
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 32), dark); ear.rotation.z = Math.PI / 2; ear.position.set(sx * 0.88, 0.72, 0); head.add(ear);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 10, 40), eyeMat); ring.rotation.y = Math.PI / 2; ring.position.set(sx * 0.97, 0.72, 0); head.add(ring);
+  }
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.42, 12), dark); mast.position.y = 1.56; head.add(mast);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 16), amberMat); tip.position.y = 1.8; head.add(tip);
+
+  let narrow = false;
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const halfW = Math.tan(THREE.MathUtils.degToRad(15)) * camera.position.z * camera.aspect;
+    narrow = w < 760;
+    if (narrow) { rig.scale.setScalar(clamp(halfW / 2.4, 0.36, 0.7)); rig.position.set(0, 1.25, 0); }
+    else { rig.scale.setScalar(clamp(halfW / 3.6, 0.6, 1)); rig.position.set(halfW * 0.4, 0.25, 0); }
+  }
+  new ResizeObserver(resize).observe(canvas); resize();
+
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+
+  const headPos = new THREE.Vector3();
+  let yaw = 0, pitch = 0, nextBlink = 2, blink = 0, flash = 0;
+  addEventListener('pointerdown', () => { blink = 1; flash = 1; });
+
+  return function frame(t, dt) {
+    if (!visible) return;
+    const rect = canvas.getBoundingClientRect();
+    head.getWorldPosition(headPos); headPos.y += 0.7 * rig.scale.y; headPos.project(camera);
+
+    let dx, dy;
+    const idle = performance.now() - mouse.last > 3500;
+    if (idle) {
+      dx = reduce ? -0.25 : Math.sin(t * 0.45) * 0.55 - 0.15;
+      dy = reduce ? 0 : Math.sin(t * 0.7 + 1) * 0.2;
+    } else {
+      const px = ((mouse.x - rect.left) / rect.width) * 2 - 1;
+      const py = -(((mouse.y - rect.top) / rect.height) * 2 - 1);
+      dx = clamp((px - headPos.x) * (narrow ? 1.2 : 0.9), -1, 1);
+      dy = clamp((py - headPos.y) * 1.1, -1, 1);
+    }
+
+    const k = 1 - Math.exp(-dt * 7);
+    yaw = mix(yaw, dx * 0.72, k);
+    pitch = mix(pitch, -dy * 0.42, k);
+    head.rotation.y = yaw;
+    head.rotation.x = pitch;
+    head.rotation.z = -yaw * 0.12;
+    torso.rotation.y = yaw * 0.22;
+    eyes.position.x = mix(eyes.position.x, dx * 0.16, k);
+    eyes.position.y = 0.72 + mix(eyes.position.y - 0.72, dy * 0.1, k);
+
+    if (!reduce) rig.position.y += Math.sin(t * 1.3) * 0.0006;
+
+    // Blink
+    nextBlink -= dt;
+    if (nextBlink < 0) { blink = 1; nextBlink = 2.5 + Math.random() * 3.5; }
+    blink = Math.max(0, blink - dt * 6);
+    const boot = smooth(clamp((t - 0.35) / 0.5));
+    const open = boot * (1 - Math.sin(clamp(blink) * Math.PI) * 0.92);
+    eyeL.scale.y = eyeR.scale.y = Math.max(0.04, open);
+
+    flash = Math.max(0, flash - dt * 2.5);
+    tip.scale.setScalar(1 + flash * 0.9 + (reduce ? 0 : Math.sin(t * 3) * 0.08));
+    bars.forEach((b, i) => { b.scale.y = reduce ? 0.6 : 0.25 + Math.abs(Math.sin(t * 2.6 + i * 0.9)) * 0.75; });
+
+    renderer.render(scene, camera);
+  };
+}
+
+/* ================= Hologram dancer ================= */
+function initDancer() {
+  const wrap = document.getElementById('holo');
+  const canvas = document.getElementById('dancer');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 2 / 3, 0.1, 30);
+  camera.position.set(0, 1.3, 4.7); camera.lookAt(0, 1.12, 0);
+
+  const uniforms = { uTime: { value: 0 }, uTop: { value: new THREE.Color(0x4de8ff) }, uLow: { value: new THREE.Color(0xff3ea5) } };
+  const holoMat = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: /* glsl */`
+      uniform float uTime; varying vec3 vN; varying vec3 vV; varying float vY;
+      float rnd(float x){ return fract(sin(x * 91.7) * 43758.5453); }
+      void main(){
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        float g = step(0.93, rnd(floor(uTime * 9.0)));
+        wp.x += g * sin(wp.y * 38.0 + uTime * 50.0) * 0.035;
+        vY = wp.y;
+        vec4 mv = viewMatrix * wp;
+        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uTime; uniform vec3 uTop; uniform vec3 uLow;
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main(){
+        float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5);
+        float scan = 0.7 + 0.3 * sin(vY * 64.0 - uTime * 6.0);
+        float flick = 0.9 + 0.1 * sin(uTime * 37.0);
+        vec3 col = mix(uLow, uTop, smoothstep(0.25, 1.55, vY));
+        float a = (0.34 + f * 0.9) * scan * flick;
+        gl_FragColor = vec4(col * 1.35, a);
+      }`,
+  });
+
+  const part = (geo, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, holoMat); m.position.set(x, y, z); parent.add(m); return m; };
+  const joint = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+  const limb = (parent, r, len) => part(new THREE.CapsuleGeometry(r, len, 6, 14), parent, 0, -(len / 2 + r * 0.6), 0);
+
+  const root = joint(scene, 0, 0.14, 0);
+  const hips = joint(root, 0, 0.98, 0);
+  const pelvis = part(new THREE.SphereGeometry(0.14, 20, 14), hips); pelvis.scale.set(1.15, 0.8, 0.9);
+  const skirt = joint(hips, 0, 0.04, 0);
+  part(new THREE.CylinderGeometry(0.12, 0.34, 0.3, 28, 1, true), skirt, 0, -0.15, 0);
+  const spine = joint(hips, 0, 0.06, 0);
+  part(new THREE.CapsuleGeometry(0.105, 0.2, 6, 16), spine, 0, 0.2, 0);
+  const chest = joint(spine, 0, 0.4, 0);
+  part(new THREE.CapsuleGeometry(0.05, 0.26, 6, 12), chest, 0, 0, 0).rotation.z = Math.PI / 2;
+  const headJ = joint(chest, 0, 0.1, 0);
+  part(new THREE.CylinderGeometry(0.035, 0.04, 0.1, 12), headJ, 0, 0.04, 0);
+  part(new THREE.SphereGeometry(0.125, 24, 18), headJ, 0, 0.2, 0);
+  const hair = part(new THREE.SphereGeometry(0.14, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), headJ, 0, 0.215, -0.02); hair.rotation.x = -0.35;
+  const tail = joint(headJ, 0, 0.3, -0.1);
+  limb(tail, 0.045, 0.34);
+  const tail2 = joint(tail, 0, -0.4, 0); limb(tail2, 0.032, 0.26);
+
+  const arm = (sx) => {
+    const sh = joint(chest, sx * 0.19, 0, 0); limb(sh, 0.052, 0.2);
+    const el = joint(sh, 0, -0.29, 0); limb(el, 0.044, 0.19);
+    part(new THREE.SphereGeometry(0.045, 12, 10), el, 0, -0.29, 0);
+    return { sh, el };
+  };
+  const leg = (sx) => {
+    const th = joint(hips, sx * 0.085, -0.06, 0); limb(th, 0.075, 0.32);
+    const kn = joint(th, 0, -0.43, 0); limb(kn, 0.056, 0.33);
+    const foot = part(new THREE.CapsuleGeometry(0.04, 0.1, 4, 10), kn, 0, -0.44, 0.05); foot.rotation.x = Math.PI / 2;
+    return { th, kn };
+  };
+  const aL = arm(1), aR = arm(-1), lL = leg(1), lR = leg(-1);
+
+  // Projector base and light cone
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.07, 40), new THREE.MeshBasicMaterial({ color: 0x0f0c24 }));
+  base.position.y = 0.035; scene.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.012, 8, 56), new THREE.MeshBasicMaterial({ color: 0x4de8ff }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.075; scene.add(ring);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.1, 40, 1, true), new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `varying float vH; void main(){ vH = position.y / 2.1 + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uTime; uniform vec3 uTop; varying float vH; void main(){ float a = pow(vH, 2.2) * 0.2 * (0.9 + 0.1 * sin(uTime * 23.0)); gl_FragColor = vec4(uTop, a); }`,
+  }));
+  cone.rotation.x = Math.PI; cone.position.y = 1.12; scene.add(cone);
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas); resize();
+
+  const PI = Math.PI;
+  const moves = [
+    (b, s, c) => ({ lo: 2.55 + 0.35 * s, ro: 2.55 - 0.35 * s, lf: -0.1, rf: -0.1, le: 0.35 + 0.25 * c, re: 0.35 - 0.25 * c, yaw: 0.45 * Math.sin(b * PI / 2), sway: 0.1 }),
+    (b, s) => ({ lo: 1.25 + 1.15 * s, ro: 1.25 - 1.15 * s, lf: -0.5, rf: -0.5, le: 0.2, re: 0.2, yaw: 0.7 * Math.sin(b * PI / 2), sway: 0.17 }),
+    (b, s, c, f) => ({ lo: 1.45 + 0.22 * Math.sin(b * PI * 2), ro: 1.45 + 0.22 * Math.sin(b * PI * 2 + 1.6), lf: 0, rf: 0, le: 0.55 * Math.abs(s), re: 0.55 * Math.abs(c), yaw: f < 0.85 ? PI * 4 * smooth(f / 0.85) : 0, sway: 0.05 }),
+  ];
+
+  let on = true;
+  const btn = document.getElementById('holoToggle');
+  btn.addEventListener('click', () => {
+    on = !on; wrap.classList.toggle('off', !on);
+    btn.setAttribute('aria-pressed', String(on));
+    const label = on ? 'Голограмыг унтраах' : 'Голограмыг асаах';
+    btn.setAttribute('aria-label', label); btn.title = label;
+  });
+
+  return function frame(t) {
+    if (!on) return;
+    uniforms.uTime.value = reduce ? 0 : t;
+    const b = (reduce ? 1.3 : t) * 1.85;
+    const s = Math.sin(b * PI), c = Math.cos(b * PI), bounce = Math.abs(s);
+    const ph = (b / 8) % 3, m = Math.floor(ph), f = ph - m;
+    const A = moves[m](b, s, c, f), B = moves[(m + 1) % 3](b, s, c, 0);
+    const k = smooth(clamp((f - 0.85) / 0.15));
+    const p = {}; for (const key in A) p[key] = mix(A[key], B[key], k);
+
+    root.rotation.y = -0.35 + p.yaw;
+    hips.position.set(p.sway * s * 0.5, 0.98 - 0.05 * bounce, 0);
+    hips.rotation.z = p.sway * s;
+    spine.rotation.z = -p.sway * 0.6 * s;
+    chest.rotation.z = -p.sway * 0.8 * s;
+    chest.rotation.y = 0.25 * Math.sin(b * PI / 2 + 0.6);
+    headJ.rotation.z = p.sway * 0.9 * s;
+    headJ.rotation.x = 0.08 * c;
+    skirt.rotation.z = -p.sway * 1.3 * Math.sin(b * PI - 0.6);
+    tail.rotation.x = 0.55 + bounce * 0.25;
+    tail.rotation.z = 0.5 * Math.sin(b * PI - 0.9);
+    tail2.rotation.z = 0.5 * Math.sin(b * PI - 1.6);
+
+    aL.sh.rotation.set(p.lf, 0, p.lo); aL.el.rotation.z = p.le;
+    aR.sh.rotation.set(p.rf, 0, -p.ro); aR.el.rotation.z = -p.re;
+
+    const up = Math.max(0, s), dn = Math.max(0, -s);
+    lL.th.rotation.x = -0.5 * up; lL.kn.rotation.x = 0.95 * up;
+    lR.th.rotation.x = -0.5 * dn; lR.kn.rotation.x = 0.95 * dn;
+
+    renderer.render(scene, camera);
+  };
+}
+
+let robotFrame, dancerFrame;
+try { robotFrame = initRobot(); dancerFrame = initDancer(); }
+catch (err) { document.documentElement.classList.add('no-3d'); console.error('3D эхлүүлж чадсангүй:', err); }
+
+if (robotFrame && dancerFrame) {
+  let prev = performance.now(); const start = prev;
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    const t = (now - start) / 1000;
+    robotFrame(t, dt); dancerFrame(t);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
