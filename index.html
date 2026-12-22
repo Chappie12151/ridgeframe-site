@@ -133,12 +133,17 @@
   /* ---------- Hologram ---------- */
   .holo {
     position: fixed; right: 0.5rem; bottom: 0; z-index: 20;
-    width: 250px; height: 375px; pointer-events: none;
+    width: 310px; height: 465px; pointer-events: none;
   }
   .holo canvas {
     width: 100%; height: 100%; display: block;
     filter: drop-shadow(0 0 8px rgba(77, 232, 255, 0.6)) drop-shadow(0 0 30px rgba(255, 62, 165, 0.35));
   }
+  .holo::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(48% 52% at 50% 55%, rgba(9, 7, 23, 0.88) 35%, rgba(9, 7, 23, 0) 100%);
+  }
+  .holo.off::before { display: none; }
   .holo.off canvas { visibility: hidden; }
   .holo button {
     pointer-events: auto; position: absolute; right: 0.4rem; bottom: 0.5rem;
@@ -158,7 +163,7 @@
     .nav li:nth-child(2) { display: none; }
     .hero { align-items: end; }
     .hero-copy { padding-block: 56svh 4.5rem; }
-    .hero p { font-size: 1.05rem; }
+    .hero p { font-size: 1.05rem; max-width: calc(100% - 6.5rem); }
     .hint { display: none; }
     .work li { grid-template-columns: 1fr; }
     .holo { width: 130px; height: 195px; right: 0; }
@@ -168,6 +173,7 @@
     .work li::before, .btn, .work h3 { transition: none; }
   }
 </style>
+<link rel="preload" as="fetch" crossorigin href="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb">
 <script type="importmap">
 {
   "imports": {
@@ -251,6 +257,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -332,7 +339,7 @@ function initRobot() {
     const halfW = Math.tan(THREE.MathUtils.degToRad(15)) * camera.position.z * camera.aspect;
     narrow = w < 760;
     if (narrow) { rig.scale.setScalar(clamp(halfW / 2.4, 0.36, 0.7)); rig.position.set(0, 1.25, 0); }
-    else { rig.scale.setScalar(clamp(halfW / 3.6, 0.6, 1)); rig.position.set(halfW * 0.4, 0.25, 0); }
+    else { rig.scale.setScalar(clamp(halfW / 4.6, 0.5, 0.84)); rig.position.set(halfW * 0.27, 0.2, 0); }
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
@@ -461,6 +468,91 @@ function initDancer() {
   };
   const aL = arm(1), aR = arm(-1), lL = leg(1), lR = leg(-1);
 
+  // Motion-captured dancer. The simple figure above is only shown if this fails to load.
+  root.visible = false;
+  let mixer = null, dancer = null, hipBone = null, shownAt = 0;
+  const reveal = { value: 0 }, hipPos = new THREE.Vector3();
+  const skinVertex = /* glsl */`
+    #include <common>
+    #include <skinning_pars_vertex>
+    uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
+    float rnd(float x){ return fract(sin(x * 91.7) * 43758.5453); }
+    void main(){
+      #include <beginnormal_vertex>
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <defaultnormal_vertex>
+      #include <begin_vertex>
+      #include <skinning_vertex>
+      vec4 wp = modelMatrix * vec4(transformed, 1.0);
+      float band = floor(wp.y * 14.0);
+      float g = step(0.965, rnd(band + floor(uTime * 11.0) * 3.1));
+      wp.x += g * (rnd(band * 1.7 + uTime) - 0.5) * 0.16;
+      vW = wp.xyz; vUv2 = uv;
+      vec4 mv = viewMatrix * wp;
+      vN = normalize(transformedNormal); vV = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const skinFragment = /* glsl */`
+    uniform float uTime; uniform float uReveal; uniform vec3 uTop; uniform vec3 uLow; uniform sampler2D uMap;
+    varying vec3 vN; varying vec3 vV; varying vec3 vW; varying vec2 vUv2;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+    void main(){
+      if (vW.y > uReveal * 2.1) discard;
+      vec3 tex = texture2D(uMap, vUv2).rgb;
+      float lum = dot(tex, vec3(0.3, 0.59, 0.11));
+      float facing = abs(dot(normalize(vN), normalize(vV)));
+      float rim = pow(1.0 - facing, 2.2);
+      float scan = 0.82 + 0.18 * sin(vW.y * 190.0 - uTime * 9.0);
+      float sweep = smoothstep(0.1, 0.0, abs(fract(vW.y * 0.45 - uTime * 0.22) - 0.5));
+      float grain = 0.86 + 0.14 * hash(floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0));
+      vec3 col = mix(uLow, uTop, smoothstep(0.1, 0.95, vW.y));
+      col = mix(col, vec3(0.92, 0.98, 1.0), clamp(lum * 0.3 + rim * 0.4, 0.0, 0.8));
+      float light = (0.24 + lum * 0.6 + rim * 0.95 + sweep * 0.3) * scan * grain;
+      float edge = smoothstep(0.08, 0.0, uReveal * 2.1 - vW.y) * step(uReveal, 0.99);
+      light *= mix(0.45, 1.0, smoothstep(0.05, 0.5, vW.y)) * (0.94 + 0.06 * sin(uTime * 31.0));
+      gl_FragColor = vec4(col * light * 1.25 + uTop * edge, 1.0);
+      gl_FragColor.a = clamp(max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b), 0.0, 1.0);
+      #include <colorspace_fragment>
+    }`;
+  new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb', (gltf) => {
+    dancer = gltf.scene;
+    const skinned = [];
+    dancer.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); if (!hipBone && o.isBone && /hips/i.test(o.name)) hipBone = o; });
+    for (const mesh of skinned) {
+      mesh.material = new THREE.ShaderMaterial({
+        uniforms: { ...uniforms, uReveal: reveal, uMap: { value: mesh.material.map } },
+        vertexShader: skinVertex, fragmentShader: skinFragment, transparent: true, premultipliedAlpha: true,
+      });
+      mesh.frustumCulled = false;
+    }
+    const box = new THREE.Box3().setFromObject(dancer);
+    dancer.scale.multiplyScalar(1.72 / (box.max.y - box.min.y));
+    dancer.position.y = 0.09;
+    scene.add(dancer);
+    mixer = new THREE.AnimationMixer(dancer);
+    mixer.clipAction(gltf.animations[0]).play();
+    if (reduce) mixer.update(1.2);
+  }, undefined, (err) => { root.visible = true; console.warn('Бүжигчний загвар ачаалагдсангүй:', err); });
+
+  // Drifting mist the figure is projected into
+  const MIST = 34;
+  const mistGeo = new THREE.BufferGeometry();
+  const seeds = new Float32Array(MIST * 3);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
+  mistGeo.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
+  const mist = new THREE.Points(mistGeo, new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uPx: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime; uniform float uPx; varying float vA; varying float vH;
+      void main(){ float life = fract(position.y + uTime * (0.035 + position.x * 0.04)); float a = position.x * 6.283 + uTime * 0.25;
+        float r = 0.15 + position.z * 0.45; vec3 p = vec3(cos(a) * r, 0.05 + life * 1.9, sin(a) * r);
+        vA = sin(life * 3.1416) * (0.4 + 0.6 * position.z); vH = life;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = uPx * (0.16 + position.z * 0.16); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uTop; uniform vec3 uLow; varying float vA; varying float vH;
+      void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 2.0) * vA * 0.13; gl_FragColor = vec4(mix(uLow, uTop, smoothstep(0.0, 0.5, vH)), a); }`,
+  }));
+  mist.frustumCulled = false; scene.add(mist);
+
   // Projector base and light cone
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.07, 40), new THREE.MeshBasicMaterial({ color: 0x0f0c24 }));
   base.position.y = 0.035; scene.add(base);
@@ -477,6 +569,7 @@ function initDancer() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    mist.material.uniforms.uPx.value = h * renderer.getPixelRatio();
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
@@ -496,9 +589,21 @@ function initDancer() {
     btn.setAttribute('aria-label', label); btn.title = label;
   });
 
-  return function frame(t) {
+  return function frame(t, dt) {
     if (!on) return;
     uniforms.uTime.value = reduce ? 0 : t;
+    if (mixer) {
+      if (!shownAt) shownAt = t;
+      reveal.value = reduce ? 1 : smooth(clamp((t - shownAt) / 1.6));
+      if (!reduce) mixer.update(dt);
+      if (hipBone) {
+        // Keep the dance over the projector: cancel most of the travel in the clip
+        dancer.updateMatrixWorld(true); hipBone.getWorldPosition(hipPos);
+        dancer.position.x -= hipPos.x * 0.12; dancer.position.z -= hipPos.z * 0.12;
+      }
+      renderer.render(scene, camera);
+      return;
+    }
     const b = (reduce ? 1.3 : t) * 1.85;
     const s = Math.sin(b * PI), c = Math.cos(b * PI), bounce = Math.abs(s);
     const ph = (b / 8) % 3, m = Math.floor(ph), f = ph - m;
@@ -537,9 +642,10 @@ catch (err) { document.documentElement.classList.add('no-3d'); console.error('3D
 if (robotFrame && dancerFrame) {
   let prev = performance.now(); const start = prev;
   const loop = (now) => {
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-    const t = (now - start) / 1000;
-    robotFrame(t, dt); dancerFrame(t);
+    // The first frame timestamp can be earlier than start, so never go negative
+    const dt = clamp((now - prev) / 1000, 0, 0.05); prev = now;
+    const t = Math.max(0, (now - start) / 1000);
+    robotFrame(t, dt); dancerFrame(t, dt);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
