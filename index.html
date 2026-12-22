@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --night: #090717;
@@ -55,12 +55,12 @@
   .brand svg { width: 2.1rem; height: 2.1rem; flex: none; overflow: visible; filter: drop-shadow(0 0 6px rgba(138, 91, 255, 0.75)); }
   .brand path { fill: none; stroke: url(#logoLight); stroke-width: 11.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: logo-draw 1.3s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
   .brand path + path { animation-duration: 0.35s; animation-delay: 1.05s; }
-  /* Small, bigger, biggest: the same mark, growing */
-  .rise { display: inline-flex; align-items: flex-end; gap: 0.3rem; margin-left: 0.1rem; }
+  /* Small, bigger, biggest: the same mark, climbing from the bottom up */
+  .rise { display: inline-flex; flex-direction: column-reverse; align-items: center; gap: 0.2rem; margin-block: -0.6rem; }
   .brand .rise path { animation: none; stroke-dasharray: none; stroke-width: 14; }
-  .rise svg { width: 0.62rem; height: 0.62rem; animation: rise-in 0.5s 1.4s backwards; }
-  .rise svg:nth-child(2) { width: 0.95rem; height: 0.95rem; animation-delay: 1.6s; }
-  .rise svg:nth-child(3) { width: 1.4rem; height: 1.4rem; animation-delay: 1.8s; }
+  .brand .rise svg { width: 0.55rem; height: 0.55rem; animation: rise-in 0.5s 1.4s backwards; }
+  .brand .rise svg:nth-child(2) { width: 0.85rem; height: 0.85rem; animation-delay: 1.6s; }
+  .brand .rise svg:nth-child(3) { width: 1.25rem; height: 1.25rem; animation-delay: 1.8s; }
   @keyframes rise-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.5); } }
   @keyframes logo-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
   .nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
@@ -167,10 +167,10 @@
   }
   @keyframes board-on { 0%, 18%, 34% { opacity: 0.05; } 10%, 26% { opacity: 0.7; } 100% { opacity: 1; } }
   .board h2 { margin: 0; font: 800 clamp(2.4rem, 4.4vw, 4.2rem)/1 var(--display); letter-spacing: 0.01em; color: #fff; text-shadow: 0 0 10px #4de8ff, 0 0 34px rgba(77, 232, 255, 0.9); }
-  .board p { margin: 0; max-width: none; font-family: "Comfortaa", var(--body); color: #fff; }
-  .board .role { margin-top: 0.7rem; font-size: clamp(0.72rem, 0.95vw, 0.95rem); font-weight: 700; color: #b9f6ff; }
-  .board .verse { margin-top: clamp(0.8rem, 2.4vh, 1.5rem); font-size: clamp(0.8rem, 1.1vw, 1.15rem); font-weight: 700; line-height: 1.5; text-shadow: 0 0 12px rgba(150, 120, 255, 0.95); }
-  .board .verse span { display: block; } .board .verse span + span { margin-top: 0.4em; }
+  .board p { margin: 0; max-width: none; font-family: var(--body); color: #fff; }
+  .board .role { margin-top: 0.7rem; font-size: clamp(0.76rem, 0.98vw, 1rem); font-weight: 500; color: #b9f6ff; }
+  .board .verse { margin-top: clamp(0.8rem, 2.4vh, 1.5rem); font-size: clamp(0.95rem, 1.4vw, 1.4rem); font-weight: 600; line-height: 1.35; text-shadow: 0 0 12px rgba(150, 120, 255, 0.95); }
+  .board .verse span { display: block; } .board .verse span + span { margin-top: 0.7em; }
   .holo-bar { flex-wrap: wrap-reverse; justify-content: center; width: 172px; }
   .volume { display: flex; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; height: 44px; }
   .volume svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -203,15 +203,14 @@
     .holo-bar { right: 50%; bottom: 0.6rem; }
     .holo-bar { flex-wrap: nowrap; width: max-content; }
     .board { left: auto; right: 0.8rem; top: 5.2rem; width: 38%; padding: 0.9rem 0.75rem; border-radius: 14px; }
-    .board h2 { font-size: 2.1rem; } .board .role { font-size: 0.7rem; } .board .verse { font-size: 0.8rem; line-height: 1.4; }
-    .brand { gap: 0.4rem; } .brand > svg { width: 1.8rem; height: 1.8rem; } .rise { gap: 0.15rem; margin-left: 0; }
-    .rise svg { width: 0.45rem; height: 0.45rem; } .rise svg:nth-child(2) { width: 0.65rem; height: 0.65rem; } .rise svg:nth-child(3) { width: 0.9rem; height: 0.9rem; }
+    .board h2 { font-size: 2.1rem; } .board .role { font-size: 0.7rem; } .board .verse { font-size: 0.78rem; line-height: 1.4; }
+    .brand { gap: 0.4rem; } .brand > svg { width: 1.8rem; height: 1.8rem; }
     .volume { width: auto; } .volume input { width: 84px; }
     .song, .song:not(.on) { position: static; visibility: visible; opacity: 1; margin-block: 1rem; }
   }
   @media (max-width: 760px) and (max-height: 720px), (max-width: 370px) {
     .board { top: 4.6rem; padding: 0.7rem 0.6rem; } .board h2 { font-size: 1.8rem; } .board .role { margin-top: 0.4rem; font-size: 0.66rem; }
-    .board .verse { margin-top: 0.6rem; font-size: 0.7rem; line-height: 1.35; }
+    .board .verse { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.3; }
   }
   @media (max-width: 370px) { .nav ul { gap: 0.6rem; } .nav li a { font-size: 0.72rem; } }
   @media (min-width: 761px) and (max-height: 720px) { .holo-bar { flex-wrap: nowrap; width: max-content; } .volume { width: auto; } }
@@ -253,7 +252,7 @@
     <aside class="board" id="board">
       <h2>Yui</h2>
       <p class="role">Ridgeframe багийн гишүүн</p>
-      <p class="verse"><span>Гэрлээс төрсөн бүжигчин,</span> <span>Гэгээн ирээдүйн элч.</span> <span>Бидний багийн нэгэн,</span> <span>Бүтээх хүслийн дүрслэл.</span></p>
+      <p class="verse"><span>Санаанаас төрж,<br>кодоор амилсан.</span> <span>Маргаашийг<br>өнөөдөр бүтээдэг<br>багийн маань нэг хэсэг.</span></p>
     </aside>
     <canvas id="dancer" aria-hidden="true"></canvas>
     <div class="holo-bar">
