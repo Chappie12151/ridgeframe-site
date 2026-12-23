@@ -777,13 +777,14 @@ const stage = (() => {
     const b = e.target.closest('button'); if (!b || s.act || !s.open) return;
     reset();
     if (b === first || b === test || b === films) {
-      choices.querySelector('.chosen')?.classList.remove('chosen'); b.classList.add('chosen'); if (b === first) { act('ask'); return; } if (b === films) { act('ai'); return; } s.calm = false;
+      choices.querySelector('.chosen')?.classList.remove('chosen'); b.classList.add('chosen'); if (b === first) { act('ask'); return; } if (b === films) { s.quick = toured; act('ai'); return; } s.calm = false;
       s.taken = 0; s.paper = false; s.onPaper?.([t('sheet1'), t('sheet2')], t('company').slice(7)); act('magic'); return;
     }
     b.classList.add('soon'); write(b.querySelector('small'), 'soon');
   });
 
   /* ---- Sending a project: she taps the window, holds out her palms, takes the file, reads it, answers ---- */
+  let toured = false; try { toured = sessionStorage.getItem('toured') === '1'; } catch { /* storage can be switched off */ }      // has heard the AI content explained on this visit
   const act = (name) => { s.act = name; s.at = 0; s.did = {}; hero.dataset.act = name ?? ''; if (!name) delete hero.dataset.act; };
   const once = (key, time, what) => { if (s.at >= time && !s.did[key]) { s.did[key] = true; what(); } };
   // Screen spots over the hero, kept up to date by the dancer: her fingertip and her palms
@@ -851,6 +852,7 @@ const stage = (() => {
   s.arms = []; s.tapping = null; s.tips = {}; s.hands = {};                                      // what her arms are doing: { side: 1 the page's right, kind, from, ... }; and where her hands are on the page
   const DRAW = { up: 0.55, down: 1.75, end: 0.75 };
   const loops = (on) => { for (const c of cards) { const v = c.querySelector('video'); if (on && !reduce) { v.src ||= v.dataset.src; v.play().catch(() => {}); } else v.pause(); } };
+  const clean = () => { for (const n of [...cards, ...tools, price, aims]) n.classList.remove('on'); for (const f of reel.querySelectorAll('.dim, .lit')) f.classList.remove('dim', 'lit'); for (const n of aims.querySelectorAll('[data-aim]')) n.setAttribute('aria-pressed', 'false'); };
   const draw = (side) => s.arms.push({ side, kind: 'draw', from: s.at });
   const pop = (n, side) => {                                      // a window leaves her hand for its place in the column
     if (n.classList.contains('on')) return; n.classList.add('on'); if (reduce) return;
@@ -962,13 +964,19 @@ const stage = (() => {
       once('paper', MAGIC.burst, () => { s.paper = true; });
       once('gift', MAGIC.say + VOICES.magic.lines[2][0] + 1.3, () => { gift.classList.add('open'); take.focus({ preventScroll: true }); });
       if (s.taken && s.at > Math.max(s.taken + 1.5, MAGIC.say + VOICES.magic.long + 0.9)) home();
+    } else if (s.act === 'ai' && s.quick) {
+      // She has explained it once: all eight windows come at once and she simply stands and smiles
+      tapping(); s.calm = false; wisp.style.opacity = 0;
+      once('okay', 0, () => { hush(); load('next'); choices.classList.add('picked', 'gone'); films.classList.add('hit'); });
+      once('films', 0.3, () => { clean(); reel.classList.add('open'); loops(true); });
+      if (s.did.films) { [cards, tools].forEach((list, k) => list.forEach((n, i) => { if (s.at > 0.35 + i * 0.09) pop(n, k ? -1 : 1); })); once('ready', 0.95, () => { reel.classList.add('ready'); price.classList.add('on'); aims.classList.add('on'); }); }
     } else if (s.act === 'ai') {
       tapping(); s.calm = false; const l = VOICES.ai.lines, say = 0.15, a = say + l[1][0] - 0.1, b = say + l[2][0] - 0.1;
       once('okay', say, () => { load('next'); choices.classList.add('picked'); summon(films, -1); speak('ai'); });
       once('tap', ASK.tap, () => { films.classList.add('hit'); choices.classList.add('gone'); });
-      once('films', Math.max(a, ASK.tap + 0.5), () => { s.a = s.at; for (const n of [...cards, ...tools, price, aims]) n.classList.remove('on'); for (const f of reel.querySelectorAll('.dim, .lit')) f.classList.remove('dim', 'lit'); for (const n of aims.querySelectorAll('[data-aim]')) n.setAttribute('aria-pressed', 'false'); reel.classList.add('open'); loops(true); draw(1); });
+      once('films', Math.max(a, ASK.tap + 0.5), () => { s.a = s.at; clean(); reel.classList.add('open'); loops(true); draw(1); });
       if (s.did.films) { drawn(cards, 1, s.a); once('ready', s.a + DRAW.up + DRAW.down + 0.5, () => { reel.classList.add('ready'); }); once('tools', Math.max(b, s.a + DRAW.up + DRAW.down), () => { s.b = s.at; if (!showing && !told) draw(-1); }); }
-      if (s.did.tools) { drawn(tools, -1, s.b); once('price', Math.max(say + l[3][0] + 0.5, s.b + DRAW.up + DRAW.down + 0.3), () => price.classList.add('on')); once('aims', Math.max(say + l[4][0], s.b + DRAW.up + DRAW.down + 0.9), () => aims.classList.add('on')); }
+      if (s.did.tools) { drawn(tools, -1, s.b); once('price', Math.max(say + l[3][0] + 0.5, s.b + DRAW.up + DRAW.down + 0.3), () => price.classList.add('on')); once('aims', Math.max(say + l[4][0], s.b + DRAW.up + DRAW.down + 0.9), () => { aims.classList.add('on'); toured = true; try { sessionStorage.setItem('toured', '1'); } catch { /* same */ } }); }
       const w = s.arms.find((x) => x.kind === 'draw' && s.at - x.from > 0.2 && s.at - x.from < DRAW.up + DRAW.down + 0.2), p = w && s.hands[w.side]; wisp.style.opacity = p && !reduce ? 1 : 0; if (p) wisp.style.transform = `translate(${p[0]}px, ${p[1]}px) scale(${0.85 + 0.15 * Math.sin(s.at * 21)})`;
     } else if (s.act === 'back') {
       once('next', BACK - 0.35, () => speak('next'));
@@ -1338,7 +1346,7 @@ function initDancer() {
   const reach = (dt, t) => {
     dancer.body.updateMatrixWorld(true);
     for (const S of ['L', 'R']) {
-      const g = arms[S], sx = S === 'L' ? 1 : -1, x = stage.act === 'ai' && stage.arms.findLast((o) => o.side === sx), move = x ? plan(x, g) : 0, quiet = stage.act === 'ai' ? smooth(clamp((stage.at - 1.5) / 0.9)) : 0, want = Math.max(move, quiet);
+      const g = arms[S], sx = S === 'L' ? 1 : -1, x = stage.act === 'ai' && stage.arms.findLast((o) => o.side === sx), move = x ? plan(x, g) : 0, quiet = stage.act === 'ai' ? smooth(clamp(stage.quick ? stage.at / 0.8 : (stage.at - 1.5) / 0.9)) : 0, want = Math.max(move, quiet);
       // Between two moves her hands lie folded, low in front of her
       g.k = move; if (quiet > 0) { const sway = 0.004 * Math.sin(t * 1.7), left = sx > 0; g.p.lerp(aP.set(sx * 0.105, 1.0 + (left ? 0.012 : 0) + sway, left ? REST.z + 0.03 : REST.z), 1 - move); g.f.normalize().lerp(aP.set(-sx * 0.85, -0.5, 0.1).normalize(), 1 - move); g.n.normalize().lerp(aP.set(-sx * 0.1, -0.1, -1).normalize(), 1 - move); }
       g.w += (want - g.w) * (1 - Math.exp(-dt * (stage.act === 'ai' ? 14 : 4))); if (g.w < 0.004) { g.w = 0; continue; }
@@ -1393,7 +1401,7 @@ function initDancer() {
       const b = lastBeat + coast, k = 1 - Math.exp(-dt * 4), w = smooth(pull), c = reduce ? TALK.wait : stage.clip;
       dancer.dance.time = b % BEATS; dancer.dance.setEffectiveWeight(1 - w);
       if (talking) {
-        const n = stage.at, now = { ask: 'Ask', ai: stage.at < 1.6 ? 'Ask' : 'Talk', read: 'Read', back: stage.calm ? 'Talk' : 'Back', magic: 'Magic' }[stage.act] ?? 'Talk';
+        const n = stage.at, now = { ask: 'Ask', ai: stage.at < 1.6 && !stage.quick ? 'Ask' : 'Talk', read: 'Read', back: stage.calm ? 'Talk' : 'Back', magic: 'Magic' }[stage.act] ?? 'Talk';
         dancer[now].time = now === 'Talk' ? (c < TALK.wait ? c : TALK.wait + (c - TALK.wait) % TALK.loop) : now === 'Ask' ? (n < ASK.wait ? n : ASK.wait + (n - ASK.wait) % ASK.loop) : now === 'Magic' ? (n < MAGIC.wait ? n : MAGIC.wait + (n - MAGIC.wait) % MAGIC.loop) : Math.min(n, dancer[now].getClip().duration - 0.001);
         // The jump over her introduction: what she was doing runs on for a moment while the next gesture takes over
         if (stage.skipped >= 0 && stage.skipped < 0.6) { if (parts.Talk2 === 0 && stage.skipped < 0.1) { parts.Talk2 = 1; parts.Talk = 0; } dancer.Talk2.time = AGAIN.leave + stage.skipped; }
@@ -1432,7 +1440,7 @@ function initDancer() {
         dancer.body.updateMatrixWorld(true); dancer.bones.Head.getWorldPosition(at); at.y += 0.06; at.project(camera);
         const hx = r.left + (at.x * 0.5 + 0.5) * r.width, hy = r.top + (0.5 - at.y * 0.5) * r.height;
         const lead = stage.act === 'ai' && stage.arms.at(-1), led = lead && stage.at - lead.from < (lead.kind === 'tap' ? 1.5 : 2.5); const wantX = led ? lead.side * 0.75 : idle ? 0.05 * Math.sin(t * 0.37) : clamp((pointer.px - hx) / (innerWidth * 0.5), -1, 1), wantY = led ? (lead.kind === 'tap' ? clamp((lead.edge[1] + document.getElementById('top').getBoundingClientRect().top - hy) / (innerHeight * 0.6), -1, 1) : lead.kind === 'draw' ? -0.5 + 0.9 * clamp((stage.at - lead.from - 0.5) / 1.8) : 0) : idle ? 0 : clamp((pointer.py - hy) / (innerHeight * 0.6), -1, 1);
-        const heed = !talking || stage.clip < HELLO - 0.2 ? 0 : !stage.act ? 1 : stage.act === 'ask' ? (stage.at < 2.2 ? 0 : 0.4) : stage.act === 'read' ? (stage.at < READ.up + 0.4 ? 0 : 0.35) : stage.act === 'magic' ? (stage.at < MAGIC.hold ? 0 : 0.35) : stage.act === 'ai' ? (stage.at < ASK.tap + 0.5 ? 0 : 0.8) : 0.4;
+        const heed = !talking || stage.clip < HELLO - 0.2 ? 0 : !stage.act ? 1 : stage.act === 'ask' ? (stage.at < 2.2 ? 0 : 0.4) : stage.act === 'read' ? (stage.at < READ.up + 0.4 ? 0 : 0.35) : stage.act === 'magic' ? (stage.at < MAGIC.hold ? 0 : 0.35) : stage.act === 'ai' ? (!stage.quick && stage.at < ASK.tap + 0.5 ? 0 : 0.8) : 0.4;
         look.on += (heed - look.on) * (1 - Math.exp(-dt * 2.2));
         look.yaw += (wantX - look.yaw) * (1 - Math.exp(-dt * 3.6)); look.pitch += (wantY - look.pitch) * (1 - Math.exp(-dt * 3.6));
         if (t > look.next) { look.next = t + 0.5 + Math.random() * 2.2; const far = Math.random() < 0.2 ? 0.05 : 0.018; look.dartX = (Math.random() - 0.5) * far * 2; look.dartY = (Math.random() - 0.5) * far; }
@@ -1449,9 +1457,9 @@ function initDancer() {
         // Eyes close halfway through the head shake, stay closed for the deep breath, then open
         const rest = talking && stopped ? smooth(clamp((c - 2.3) / 0.35)) * (1 - smooth(clamp((c - HELLO + 0.35) / 0.3))) : 0, blink = Math.max(rest, blinkAt(t));
         // Her sweetest smile, eyes closed: when she holds out her hands, when she has asked, and when all is well
-        const n = stage.at, during = (a, b) => n > a && n < b, glad = stage.act === 'ask' ? during(2, 3.7) || during(ASK.give + VOICES.give.long - 0.1, ASK.give + VOICES.give.long + 1.6) : stage.act === 'read' ? during(READ.look + VOICES.done.long - 0.7, READ.look + VOICES.done.long + 1.5) : stage.act === 'magic' ? during(MAGIC.hold - 0.2, MAGIC.hold + 1.1) || during(MAGIC.say + VOICES.magic.long - 0.5, MAGIC.say + VOICES.magic.long + 1.6) || (stage.taken && during(stage.taken, stage.taken + 1.6)) : stage.act === 'ai' ? during(0.3, 1.2) || during(VOICES.ai.long - 0.3, VOICES.ai.long + 1.5) : false;
+        const n = stage.at, during = (a, b) => n > a && n < b, glad = stage.act === 'ask' ? during(2, 3.7) || during(ASK.give + VOICES.give.long - 0.1, ASK.give + VOICES.give.long + 1.6) : stage.act === 'read' ? during(READ.look + VOICES.done.long - 0.7, READ.look + VOICES.done.long + 1.5) : stage.act === 'magic' ? during(MAGIC.hold - 0.2, MAGIC.hold + 1.1) || during(MAGIC.say + VOICES.magic.long - 0.5, MAGIC.say + VOICES.magic.long + 1.6) || (stage.taken && during(stage.taken, stage.taken + 1.6)) : stage.act === 'ai' ? stage.quick ? during(0.3, 2.4) : during(0.3, 1.2) || during(VOICES.ai.long - 0.3, VOICES.ai.long + 1.5) : false;
         sweet += ((glad ? 1 : 0) - sweet) * (1 - Math.exp(-dt * 9));
-        const fond = stage.act === 'ai' && stage.arms.at(-1)?.kind === 'tap' && during(stage.arms.at(-1).from, stage.arms.at(-1).from + 2.6); soft += ((fond ? 1 : 0) - soft) * (1 - Math.exp(-dt * 5));
+        const fond = stage.act === 'ai' && stage.quick || stage.act === 'ai' && stage.arms.at(-1)?.kind === 'tap' && during(stage.arms.at(-1).from, stage.arms.at(-1).from + 2.6); soft += ((fond ? 1 : 0) - soft) * (1 - Math.exp(-dt * 5));
         const cheer = talking ? smooth(clamp((c - HELLO) / 0.4)) : 0, m = stage.mouth;
         for (const mesh of blinkers) {
           face(mesh, 'blink', blink * (1 - sweet)); face(mesh, 'joy', sweet); face(mesh, 'smile', (0.28 + Math.max(sweet * 0.35, soft * 0.42)) * cheer * (1 - Math.min(1, m.A + m.O + m.U + m.I)));
