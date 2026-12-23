@@ -45,7 +45,7 @@
 
   /* ---------- Nav ---------- */
   .nav {
-    position: absolute; inset: 0 0 auto 0; z-index: 5;
+    position: absolute; inset: 0 0 auto 0; z-index: 8;
     width: var(--wrap); margin-inline: auto;
     display: flex; align-items: center; justify-content: space-between;
     padding-block: 1.5rem;
@@ -56,6 +56,19 @@
   .brand .name { width: 12rem; height: auto; flex: none; }
   .brand > svg:first-child path { fill: none; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: logo-draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) backwards; animation-delay: calc(var(--i) * 0.12s); }
   @keyframes logo-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; } }
+
+  .nav { pointer-events: none; } .nav > * { pointer-events: auto; }
+  .lang { position: relative; font-family: var(--body); }
+  .lang button { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem; font: 500 1rem var(--body); color: var(--fog); background: none; border: 0; cursor: pointer; white-space: nowrap; }
+  #langNow { border: 1px solid rgba(150, 236, 255, 0.5); border-radius: 4px 14px 4px 14px; background: rgba(9, 7, 23, 0.7); } #langNow:hover, #langNow[aria-expanded="true"] { border-color: #fff; }
+  #langNow svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--holo); stroke-width: 1.6; }
+  .lang ul { position: absolute; right: 0; top: calc(100% + 0.4rem); min-width: 100%; margin: 0; padding: 0.3rem; list-style: none; background: rgba(12, 9, 34, 0.97); border: 1px solid rgba(150, 236, 255, 0.5); border-radius: 14px 4px 14px 4px; box-shadow: 0 0 26px rgba(77, 190, 255, 0.3); } .lang ul[hidden] { display: none; }
+  .lang ul button { width: 100%; border-radius: 8px; } .lang ul button:hover { background: rgba(77, 232, 255, 0.14); } .lang ul [aria-current] { color: var(--holo); font-weight: 600; }
+  @media (max-width: 760px) { .lang button { padding: 0 0.7rem; font-size: 0.92rem; } }
+  /* The two typefaces have no Korean, Chinese or Japanese letters; each of those languages brings its own Noto Sans */
+  html[lang="ko"] { --cjk: "Noto Sans KR", "Malgun Gothic"; word-break: keep-all; } html[lang="zh"] { --cjk: "Noto Sans SC", "Microsoft YaHei"; } html[lang="ja"] { --cjk: "Noto Sans JP", "Yu Gothic"; line-break: strict; }
+  html:is([lang="ko"], [lang="zh"], [lang="ja"]) { --display: "Unbounded", var(--cjk), system-ui, sans-serif; --body: "Golos Text", var(--cjk), system-ui, sans-serif; }
+  html:is([lang="zh"], [lang="ja"]) :is(h1, h2, p, small) { text-wrap: pretty; word-break: auto-phrase; }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -181,8 +194,7 @@
 
   .say { position: absolute; z-index: 4; left: 50%; bottom: 2.2rem; transform: translateX(-50%); width: min(36rem, 100% - 2rem); text-align: center; pointer-events: none; display: grid; justify-items: center; gap: 0.35rem; }
   .say p { margin: 0; max-width: none; }
-  .hero .say .en { font: 600 clamp(1.05rem, 1.7vw, 1.45rem)/1.35 var(--display); color: #fff; text-shadow: 0 0 14px rgba(9, 7, 23, 0.9), 0 0 26px rgba(77, 232, 255, 0.75); text-wrap: balance; min-height: 1.35em; }
-  .hero .say .mn { text-wrap: balance; font-size: 1rem; color: #cfc9f2; text-shadow: 0 0 10px var(--night), 0 0 4px var(--night); }
+  .hero .say .line { font: 600 clamp(1.05rem, 1.7vw, 1.45rem)/1.35 var(--display); color: #fff; text-shadow: 0 0 14px rgba(9, 7, 23, 0.9), 0 0 26px rgba(77, 232, 255, 0.75); text-wrap: balance; min-height: 1.35em; }
   .say span { opacity: 0; transition: opacity 0.22s; } .say span.on { opacity: 1; }
   .hero .say .tap { font-size: 0.88rem; color: var(--holo); text-shadow: 0 0 8px var(--night); } .say .tap[hidden] { display: none; }
 
@@ -267,7 +279,7 @@
     .send { left: 50%; top: calc(max(54svh, 330px) - 0.6rem); padding: 0.75rem 0.8rem; gap: 0.5rem; }
     .brand .ghost svg:first-child { width: 2.3rem; height: 2.3rem; }
     .song { transition: opacity 0.4s, visibility 0.4s; } .hero[data-act="ask"] .song, .hero[data-act="read"] .song, .hero[data-act="magic"] .song { opacity: 0; visibility: hidden; }
-    .hero[data-act="ask"] .say { top: auto; bottom: 0.7rem; } .hero[data-act="ask"] .say .en { font-size: 0.92rem; } .hero[data-act="ask"] .say .mn { font-size: 0.86rem; line-height: 1.35; }
+    .hero[data-act="ask"] .say { top: auto; bottom: 0.7rem; } .hero[data-act="ask"] .say .line { font-size: 0.92rem; }
     .hero[data-act="read"] .say, .hero[data-act="magic"] .say { top: calc(max(54svh, 330px) + 1rem); } .again, .gift { bottom: 5.5rem; }
     .send .who input { padding: 0 0.6rem; }
   }
@@ -325,101 +337,111 @@
 <body>
 
 <header class="hero" id="top">
-  <nav class="nav" aria-label="Үндсэн цэс">
+  <nav class="nav" aria-label="Үндсэн цэс" data-ta="aria-label:nav">
     <a class="brand" href="#top">
       <svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" stroke="#9b3fd6" style="--i:0" d="M27.5 89.6Q30 88.9 31.3 88.9Q32.5 89 33.8 88.9Q35 88.7 36.3 88.3Q37.5 87.9 38.8 87.1Q40 86.3 41.3 85.2Q42.5 84.1 43.8 82.9Q45 81.7 46.3 80.7Q47.5 79.6 48.8 78.9Q50 78.2 51.3 77.8Q52.5 77.5 53.8 77.5Q55 77.6 56.3 78.1Q57.5 78.6 58.8 79.5Q60 80.5 61.3 81.8Q62.5 83.1 63.8 84.5Q65 85.9 66.3 86.9Q67.5 88 68.8 88.7Q70 89.3 72.5 89.9"/><path pathLength="1" stroke="#e64b92" style="--i:1" d="M12.5 76.5Q15 76 16.3 75.5Q17.5 75 18.8 74.1Q20 73.3 21.3 72.4Q22.5 71.5 23.8 71.1Q25 70.7 26.3 71Q27.5 71.3 28.8 71.9Q30 72.5 31.3 72.8Q32.5 73.1 33.8 72.6Q35 72.2 36.3 71Q37.5 69.7 38.8 67.8Q40 65.9 41.3 63.7Q42.5 61.5 43.8 59.5Q45 57.5 46.3 56.3Q47.5 55 48.8 54.7Q50 54.3 51.3 54.7Q52.5 55.1 53.8 55.7Q55 56.3 56.3 56.9Q57.5 57.5 58.8 58.2Q60 58.9 61.3 60.1Q62.5 61.3 63.8 63.1Q65 64.9 66.3 66.9Q67.5 68.9 68.8 70.7Q70 72.4 71.3 73.5Q72.5 74.7 73.8 75.3Q75 75.8 76.3 76.1Q77.5 76.3 78.8 76.4Q80 76.5 81.3 76.5Q82.5 76.5 83.8 76.5Q85 76.5 87.5 76.5"/><path pathLength="1" stroke="#ff756b" style="--i:2" d="M6 63Q8.5 63 9.8 62.9Q11 62.9 12.3 62.8Q13.5 62.6 14.8 62.2Q16 61.8 17.3 61.1Q18.5 60.4 19.8 59.4Q21 58.5 22.3 57.8Q23.5 57.2 24.8 57.1Q26 57.1 27.3 57.5Q28.5 57.9 29.8 58.2Q31 58.5 32.3 58.2Q33.5 57.8 34.8 56.5Q36 55.3 37.3 53.2Q38.5 51.2 39.8 48.8Q41 46.4 42.3 44.3Q43.5 42.2 44.8 41Q46 39.7 47.3 39.7Q48.5 39.7 49.8 40.7Q51 41.7 52.3 43.2Q53.5 44.6 54.8 45.8Q56 46.9 57.3 47.4Q58.5 47.9 59.8 47.9Q61 47.9 62.3 48.2Q63.5 48.4 64.8 49.5Q66 50.5 67.3 52.2Q68.5 53.9 69.8 55.7Q71 57.5 72.3 58.9Q73.5 60.3 74.8 61.1Q76 61.9 77.3 62.3Q78.5 62.6 79.8 62.8Q81 62.9 82.3 62.9Q83.5 63 84.8 63Q86 63 87.3 63Q88.5 63 89.8 63Q91 63 94 63"/><path pathLength="1" stroke="#ffac66" style="--i:3" d="M4.5 49.5Q7 49.5 8.3 49.5Q9.5 49.5 10.8 49.4Q12 49.3 13.3 49.1Q14.5 48.9 15.8 48.4Q17 47.9 18.3 47.1Q19.5 46.3 20.8 45.5Q22 44.7 23.3 44.2Q24.5 43.7 25.8 43.8Q27 43.8 28.3 44Q29.5 44.1 30.8 43.7Q32 43.4 33.3 42.1Q34.5 40.8 35.8 38.7Q37 36.6 38.3 34Q39.5 31.5 40.8 29.2Q42 26.9 43.3 25.5Q44.5 24.2 45.8 24.2Q47 24.3 48.3 25.7Q49.5 27 50.8 29.2Q52 31.3 53.3 33.4Q54.5 35.4 55.8 36.7Q57 37.9 58.3 38Q59.5 38.1 60.8 37.4Q62 36.8 63.3 36.2Q64.5 35.7 65.8 36Q67 36.3 68.3 37.6Q69.5 38.9 70.8 40.7Q72 42.5 73.3 44.1Q74.5 45.7 75.8 46.8Q77 47.8 78.3 48.4Q79.5 48.9 80.8 49.1Q82 49.3 83.3 49.4Q84.5 49.5 85.8 49.5Q87 49.5 88.3 49.5Q89.5 49.5 90.8 49.5Q92 49.5 95.5 49.5"/><path pathLength="1" stroke="#ffe08a" style="--i:4" d="M6.5 36Q9 36 10.3 35.9Q11.5 35.9 12.8 35.7Q14 35.6 15.3 35.2Q16.5 34.9 17.8 34.2Q19 33.6 20.3 32.8Q21.5 32 22.8 31.4Q24 30.8 25.3 30.5Q26.5 30.3 27.8 30Q29 29.8 30.3 29Q31.5 28.3 32.8 26.6Q34 24.9 35.3 22.4Q36.5 19.9 37.8 17.2Q39 14.5 40.3 12.3Q41.5 10.1 42.8 9.2Q44 8.3 45.3 9Q46.5 9.6 47.8 11.6Q49 13.6 50.3 16.3Q51.5 19 52.8 21.5Q54 24.1 55.3 25.7Q56.5 27.4 57.8 27.9Q59 28.3 60.3 27.6Q61.5 26.9 62.8 25.6Q64 24.4 65.3 23.4Q66.5 22.5 67.8 22.7Q69 22.9 70.3 24.2Q71.5 25.5 72.8 27.3Q74 29.1 75.3 30.7Q76.5 32.3 77.8 33.4Q79 34.4 80.3 34.9Q81.5 35.4 82.8 35.6Q84 35.8 85.3 35.9Q86.5 36 87.8 36Q89 36 90.3 36Q91.5 36 93.5 36"/></svg>
       <svg class="name" viewBox="-4 -4 433 48" role="img" aria-label="Ridgeframe"><defs><linearGradient id="peak" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40"><stop offset="0" stop-color="#ffe08a"/><stop offset="0.333" stop-color="#ff9a5a"/><stop offset="0.667" stop-color="#ff4f7b"/><stop offset="1" stop-color="#b05be8"/></linearGradient></defs><g fill="none" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"><g stroke="#f2efff"><path transform="translate(0 0)" d="M0 40V0H22Q32 0 32 11Q32 22 22 22H12L32 40"/><path transform="translate(47 0)" d="M0 0V40"/><path transform="translate(62 0)" d="M0 0H14Q34 0 34 20Q34 40 14 40H0"/><path transform="translate(111 0)" d="M34 4Q28 0 20 0Q0 0 0 20Q0 40 20 40H34V22H20"/><path transform="translate(160 0)" d="M0 0H28M0 20H28M0 40H28"/><path transform="translate(203 0)" d="M28 0H0V40M0 20H22"/><path transform="translate(246 0)" d="M0 40V0H22Q32 0 32 11Q32 22 22 22H12L32 40"/><path transform="translate(344 0)" d="M0 40V0L19 24L38 0V40"/><path transform="translate(397 0)" d="M0 0H28M0 20H28M0 40H28"/></g><g stroke="url(#peak)"><path transform="translate(293 0)" d="M0 40L18 0L36 40"/></g></g></svg></a>
+    <div class="lang" id="lang">
+      <button type="button" id="langNow" aria-label="Хэл сонгох" data-ta="aria-label:lang" aria-expanded="false" aria-controls="langList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9s.6-6 3.6-9"/></svg><span lang="mn">Монгол</span></button>
+      <ul id="langList" hidden>
+        <li><button type="button" data-lang="mn" lang="mn" aria-current="true">Монгол</button></li>
+        <li><button type="button" data-lang="en" lang="en">English</button></li>
+        <li><button type="button" data-lang="ko" lang="ko">한국어</button></li>
+        <li><button type="button" data-lang="zh" lang="zh-Hans">中文</button></li>
+        <li><button type="button" data-lang="ja" lang="ja">日本語</button></li>
+      </ul>
+    </div>
   </nav>
 
   <div class="holo" id="holo">
     <aside class="board melts" id="board">
       <h2>Yui</h2>
-      <p class="role">Ridgeframe багийн гишүүн</p>
-      <p class="verse"><span>Санаанаас төрж,<br>кодоор амилсан.</span> <span>Маргаашийг<br>өнөөдөр бүтээдэг<br>багийн маань нэг хэсэг.</span></p>
+      <p class="role" data-t="role">Ridgeframe багийн гишүүн</p>
+      <p class="verse" data-t="verse"><span>Санаанаас төрж,<br>кодоор амилсан.</span> <span>Маргаашийг<br>өнөөдөр бүтээдэг<br>багийн маань нэг хэсэг.</span></p>
     </aside>
     <canvas id="dancer" aria-hidden="true"></canvas>
   </div>
 
   <div class="hero-copy">
-    <h1 class="melts">Санааг ажилладаг систем болгоно</h1>
+    <h1 class="melts" data-t="h1">Санааг ажилладаг систем болгоно</h1>
     <div class="song" id="songCard">
-      <p class="wake" role="status">Дарж дуутай үзээрэй</p>
-      <button type="button" id="toggle" aria-label="Дууг асаах"><i aria-hidden="true"></i></button>
-      <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a> <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга"></p>
+      <p class="wake" role="status" data-t="wake">Дарж дуутай үзээрэй</p>
+      <button type="button" id="toggle" aria-label="Дууг асаах" data-ta="aria-label:play"><i aria-hidden="true"></i></button>
+      <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a> <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга" data-ta="aria-label:volume"></p>
       <iframe id="songFrame" title="wiv, «i love u.» дуу, SoundCloud тоглуулагч" allow="autoplay; encrypted-media" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/wivmusic/i-love-u&amp;color=%234de8ff&amp;inverse=true&amp;auto_play=false&amp;show_user=true"></iframe>
     </div>
-    <p class="melts">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
+    <p class="melts" data-t="sub">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
   </div>
 
   <canvas class="dust" id="dust" aria-hidden="true"></canvas>
-  <p class="hint melts" id="hint">Доош гүйлгээрэй</p>
+  <p class="hint melts" id="hint" data-t="hint">Доош гүйлгээрэй</p>
 
-  <ul class="choices" id="choices" aria-label="Та юу хайж байна вэ?">
-    <li><button type="button" id="sendProject"><b>Төсөл илгээх</b><small>Төслийн материалаа илгээж, хариу авах</small></button></li>
-    <li><button type="button"><b>AI хөгжүүлэлт</b><small>Бизнесийн үйл ажиллагааг хиймэл оюунаар автоматжуулах</small></button></li>
-    <li><button type="button"><b>Төслийн баг</b><small>Төлөвлөлтөөс хэрэгжүүлэлт хүртэлх удирдлага</small></button></li>
-    <li><button type="button" id="takeTest"><b>Төслийн шалгалт өгөх</b><small>Даалгавраа авч, төслөө бичээд илгээх</small></button></li>
-    <li><button type="button"><b>Тест хийлгэх</b><small>Хэрэглэгчийн туршилт, чанарын үнэлгээ</small></button></li>
-    <li><button type="button"><b>Вэб, апп, систем</b><small>Байгууллагын хэрэгцээнд нийцсэн IT шийдэл</small></button></li>
-    <li><button type="button"><b>Багт нэгдэх</b><small>Мэргэжилтэн, гүйцэтгэгчийн хамтын ажиллагаа</small></button></li>
-    <li><button type="button"><b>Холбогдох</b><small>Хөрөнгө оруулалт, түншлэлийн асуудал</small></button></li>
+  <ul class="choices" id="choices" aria-label="Та юу хайж байна вэ?" data-ta="aria-label:ask">
+    <li><button type="button" id="sendProject"><b data-t="c1">Төсөл илгээх</b><small data-t="c1s">Төслийн материалаа илгээж, хариу авах</small></button></li>
+    <li><button type="button"><b data-t="c2">AI хөгжүүлэлт</b><small data-t="c2s">Бизнесийн үйл ажиллагааг хиймэл оюунаар автоматжуулах</small></button></li>
+    <li><button type="button"><b data-t="c3">Төслийн баг</b><small data-t="c3s">Төлөвлөлтөөс хэрэгжүүлэлт хүртэлх удирдлага</small></button></li>
+    <li><button type="button" id="takeTest"><b data-t="c4">Төслийн шалгалт өгөх</b><small data-t="c4s">Даалгавраа авч, төслөө бичээд илгээх</small></button></li>
+    <li><button type="button"><b data-t="c5">Тест хийлгэх</b><small data-t="c5s">Хэрэглэгчийн туршилт, чанарын үнэлгээ</small></button></li>
+    <li><button type="button"><b data-t="c6">Вэб, апп, систем</b><small data-t="c6s">Байгууллагын хэрэгцээнд нийцсэн IT шийдэл</small></button></li>
+    <li><button type="button"><b data-t="c7">Багт нэгдэх</b><small data-t="c7s">Мэргэжилтэн, гүйцэтгэгчийн хамтын ажиллагаа</small></button></li>
+    <li><button type="button"><b data-t="c8">Холбогдох</b><small data-t="c8s">Хөрөнгө оруулалт, түншлэлийн асуудал</small></button></li>
   </ul>
 
-  <form class="send" id="sendForm" novalidate aria-label="Төсөл илгээх">
-    <div class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span id="sendPicked">Файлаа сонгох</span><input type="file" id="sendFile" aria-label="Төслийн файл" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"></div>
-    <div class="who"><input type="text" id="sendName" aria-label="Таны нэр" placeholder="Таны нэр" autocomplete="name" maxlength="60"><input type="email" id="sendMail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл" autocomplete="email" inputmode="email"></div>
+  <form class="send" id="sendForm" novalidate aria-label="Төсөл илгээх" data-ta="aria-label:c1">
+    <div class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span id="sendPicked" data-t="pick">Файлаа сонгох</span><input type="file" id="sendFile" aria-label="Төслийн файл" data-ta="aria-label:file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"></div>
+    <div class="who"><input type="text" id="sendName" aria-label="Таны нэр" placeholder="Таны нэр" data-ta="aria-label:name placeholder:name" autocomplete="name" maxlength="60"><input type="email" id="sendMail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл" data-ta="aria-label:mail placeholder:mail" autocomplete="email" inputmode="email"></div>
     <p id="sendNote" role="status"></p>
-    <div class="row"><button type="button" id="sendBack">Буцах</button><button type="submit" id="sendDone">Болсон</button></div>
+    <div class="row"><button type="button" id="sendBack" data-t="back">Буцах</button><button type="submit" id="sendDone" data-t="done">Болсон</button></div>
   </form>
-  <button type="button" class="again" id="again">Буцах</button>
-  <div class="gift" id="gift"><button type="button" id="giftBack">Буцах</button><a id="giftTake" href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx">Татаж авах</a></div>
+  <button type="button" class="again" id="again" data-t="back">Буцах</button>
+  <div class="gift" id="gift"><button type="button" id="giftBack" data-t="back">Буцах</button><a id="giftTake" href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx" data-t="take">Татаж авах</a></div>
 
   <div class="say" id="say" aria-live="polite">
-    <p class="en" lang="en"><span></span></p>
-    <p class="mn"><span></span></p>
-    <p class="tap" hidden>Yui-ийн хоолойг сонсох бол дэлгэц дээр дарна уу</p>
+    <p class="line"><span></span></p>
+    <p class="tap" data-t="tap" hidden>Yui-ийн хоолойг сонсох бол дэлгэц дээр дарна уу</p>
   </div>
 </header>
 
 <main>
   <section class="section" id="work">
-    <h2>Бид юу хийдэг вэ</h2>
-    <p class="lead">Нэг багт төсөл бичдэг, код бичдэг хүмүүс хамт суудаг. Тиймээс санаанаас эхлээд ажиллаж буй бүтээгдэхүүн хүртэл нэг дороос гарна.</p>
+    <h2 data-t="w">Бид юу хийдэг вэ</h2>
+    <p class="lead" data-t="wl">Нэг багт төсөл бичдэг, код бичдэг хүмүүс хамт суудаг. Тиймээс санаанаас эхлээд ажиллаж буй бүтээгдэхүүн хүртэл нэг дороос гарна.</p>
     <ul class="work">
       <li style="--hue: var(--holo)">
-        <h3>AI хөгжүүлэлт</h3>
-        <p>Хиймэл оюун дээр суурилсан туслах, автоматжуулалт, ухаалаг систем хөгжүүлнэ. Байгаа ажлын урсгалд тань AI-г холбож өгнө.</p>
+        <h3 data-t="w1">AI хөгжүүлэлт</h3>
+        <p data-t="w1p">Хиймэл оюун дээр суурилсан туслах, автоматжуулалт, ухаалаг систем хөгжүүлнэ. Байгаа ажлын урсгалд тань AI-г холбож өгнө.</p>
       </li>
       <li style="--hue: var(--pink)">
-        <h3>IT баг</h3>
-        <p>Вэб сайт, апп, платформ, дотоод систем хийж, ашиглалтад оруулсны дараа ч ажиллагааг нь хариуцна.</p>
+        <h3 data-t="w2">IT баг</h3>
+        <p data-t="w2p">Вэб сайт, апп, платформ, дотоод систем хийж, ашиглалтад оруулсны дараа ч ажиллагааг нь хариуцна.</p>
       </li>
       <li style="--hue: #b79bff">
-        <h3>Төсөл, шинэ санаа</h3>
-        <p>Шинэ санааг төсөл болгон бичиж, тооцоолж, багаараа хэрэгжүүлнэ.</p>
+        <h3 data-t="w3">Төсөл, шинэ санаа</h3>
+        <p data-t="w3p">Шинэ санааг төсөл болгон бичиж, тооцоолж, багаараа хэрэгжүүлнэ.</p>
       </li>
     </ul>
   </section>
 
   <section class="section" id="next" style="padding-top: 0">
     <div class="next">
-      <h2>Дараагийн алхам бол AI дээр суурилсан өөрийн бүтээгдэхүүн</h2>
-      <p>Захиалгат ажлаас гадна бид хиймэл оюунаар ажилладаг бүтээгдэхүүнээ өөрсдөө гаргахаар ажиллаж байна. Эхний бүтээгдэхүүнүүдийг энэ хуудсанд танилцуулна.</p>
+      <h2 data-t="n">Дараагийн алхам бол AI дээр суурилсан өөрийн бүтээгдэхүүн</h2>
+      <p data-t="np">Захиалгат ажлаас гадна бид хиймэл оюунаар ажилладаг бүтээгдэхүүнээ өөрсдөө гаргахаар ажиллаж байна. Эхний бүтээгдэхүүнүүдийг энэ хуудсанд танилцуулна.</p>
     </div>
   </section>
 
   <section class="section contact" id="contact" style="padding-top: 0">
-    <h2>Хамтарч ажиллах уу?</h2>
-    <p class="lead">Төсөл, систем, AI шийдлийн талаар ярилцъя.</p>
-    <p class="note">Имэйл, утасны мэдээлэл удахгүй энд нэмэгдэнэ.</p>
+    <h2 data-t="k">Хамтарч ажиллах уу?</h2>
+    <p class="lead" data-t="kl">Төсөл, систем, AI шийдлийн талаар ярилцъя.</p>
+    <p class="note" data-t="kn">Имэйл, утасны мэдээлэл удахгүй энд нэмэгдэнэ.</p>
   </section>
 </main>
 
 <footer><div>
-  <p>© 2026 Ridgeframe Systems ХХК</p>
-  <p class="credit">Yui дүр: Ridgeframe Systems. Дуу: wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). Yui-ийн хоолой: <a href="https://huggingface.co/hexgrad/Kokoro-82M" rel="noopener">Kokoro</a>. Бүжгийн хөдөлгөөн: <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
+  <p data-t="company">© 2026 Ridgeframe Systems ХХК</p>
+  <p class="credit"><span data-t="cChar">Yui дүр: Ridgeframe Systems. Дуу:</span> wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). <span data-t="cVoice">Yui-ийн хоолой:</span> <a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>. <span data-t="cMove">Бүжгийн хөдөлгөөн:</span> <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
 </div></footer>
 
+<script src="i18n.js?v=1"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -449,7 +471,7 @@ const song = (() => {
   let heard = null, held = -1e9, waiting = 0, trying = false;  // heard: last song position and when it was reported; held: when we last paused it
   let danced = 23;                             // beat 23 is a calm standing pose
   const show = () => {
-    const on = dancing && !muted; toggle.classList.toggle('on', on); toggle.setAttribute('aria-label', on ? 'Дууг зогсоох' : 'Дууг асаах');
+    const on = dancing && !muted; toggle.classList.toggle('on', on); toggle.setAttribute('aria-label', I18N.t(on ? 'pause' : 'play')); toggle.dataset.ta = `aria-label:${on ? 'pause' : 'play'}`;
     $('songCard').classList.toggle('asks', dancing && muted && trying);
   };
   let fading = 0, rested = false, quiet = 0;   // quiet: until then a late start of the song is refused, so it cannot talk over her
@@ -557,23 +579,26 @@ const song = (() => {
 })();
 
 /* ================= The scene: scroll once, everything becomes light and Yui speaks ================= */
-const VOICES = {"hello":{"long":6.43,"lines":[[0.05,"Woo, enough dancing!","Хөөх, бүжиглэж дууслаа!"],[1.65,"So, I’m Yui, main system of the Ridgeframe.","За, намайг Yui гэдэг. Ridgeframe-ийн үндсэн систем."],[4.95,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0U4U5U9U9U8O8O7U5A4O8U9U8A8A7A3A2I2A0U6U6A6I6O7U5O3U5I4O4A3A2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A3A3A3O8A9A9A8A8O7O6A4A2A0A0A5A8A7O7U7U8U8U6U7U7U5U5U4U3U3U3A0A0A0A0A0A0A0A0A0U6U8U8O7U8U8U8U8U6O4I3U6U4O3U2A4O7U7U7A6A3A2O5U6U3U5U7U6U3I4I5A3A2A0A5A4A3A2A2A2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A2A4A4A4O9A9A9O9O7O6U4A0A0U2U4O8A8U6U7U7U6U8U7U5U6U7U3U2I3U7U6U5I3I2A0O4O4A4A3A3A2A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"ok":{"long":0.67,"lines":[[0.02,"Okay!","За!"]],"mouth":"A0A9O9O9O9U9U7I6I6A7O9A9A9I8U7U8U9I6A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"give":{"long":5.11,"lines":[[0.02,"Give me your file, and I’ll pass it on and get back to you.","Надад файлаа өгөөч. Би цааш нь дамжуулаад, танд хариу өгнө."],[3.19,"And write your name and email here, too.","Нэр, мэйлээ бас бичээрэй."]],"mouth":"A0A0A2U9U9U7U4U6U9U8U7U8U8U5U2U2A0A7A6A4A5A4A5A4A4A4U5A2A0A0A0A0A0A0A0A0O6U9U8A9A9A8A5A0A2A3A3I4A6A7O6U4O5I4U7U4A7A6A6O6O6U6U6U3U6O5U3A0A0A6A6O5U4A0A0A0I5I3U4U3I3U3U2U2A2A0A0A0A0A0A0A0A0A0A0A0A6O9U8U6A9A9A8O4A2U4U7U8U8O7O6O6O5O6U6U4A3A5U6I3U2U5U8U8U8U7O6A5A5A5A4A2A0I2U4I4O3O3U2A0A0O2A7A4U4U6U5U3U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"done":{"long":5.84,"lines":[[0.02,"Let me see…","Харъя даа…"],[1.64,"Everything looks good.","Бүгд зүгээр байна."],[3.39,"Okay! You’ll get a reply by email soon.","За, боллоо! Удахгүй таны мэйлд хариу очно."]],"mouth":"A0U4U7U8A9A9A5U4U8U9U9I5U4U3A4U5U6U6U5U4U3U3U2I3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A6A8A9U5U3U7U7U5A0A0U8U8U8O7U7O7O7A3A2I4A4A0A2U7O6A5A4A3U3A0O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A5O8O9O8U3O2I3A2U6O6A6U5U4U3U2A0A0A0A0A0A0A0U7U9U5I2U9U7U7O6O5O7O2O2A2A0A6A7A7A6O7U7U2O5A6A5U4U3U2U5U8U8U9U8O6I5A4A5A4A3A4A4A5U5U6U4O3U2U2U2U2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"next":{"long":1.19,"lines":[[0.02,"Okay, what’s next?","За, дараагийнх нь юу вэ?"]],"mouth":"A0A5A9O9O9O9O6I3I3A4U8U9U9U9U6O8O9O2O5I4U7U9A8A7A5O3A2A0I3A3A4A2O3A2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"again":{"long":2.65,"lines":[[0.05,"Oh, you’re back!","Өө, та эргээд ирлээ!"],[1.18,"So, what are you looking for?","Та юу хайж байна вэ?"]],"mouth":"A0A0A6U9O9O9O9U9U7U6U8U7U3O7A7A5A5A4A3A2A0A2I2A2A0A0A0A0A0A0A0A0A0A0A0A0A3A4A4I5A9A9A9O8O7O5U3A0A0U3U5A9O6U7U7U6U7U8U7U4U6U6U2I2U5I6U6U5I2I2A0O4O4A4A3A3O2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"},"magic":{"long":9.46,"lines":[[0.02,"Okay! Now, watch closely.","За! Одоо сайн хараарай."],[2.63,"Abracadabra!","Абракадабра!"],[4.63,"Here you go! Everything you need is inside.","Май! Хэрэгтэй мэдээлэл бүгд дотор нь бий."],[7.48,"When you’re done, come back and give it to me.","Дуусаад буцаж ирээд надад өгөөрэй."]],"mouth":"A0A6O9U9O9U5U2I3A2U6I7U6U6U5U3A0A0A0U4U7A7O6A6A7O6U4U5A7A8O5A0A4A4A0A2A3U7U6U5U4U4I2U4U3I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A4O7O7O8A9U4U7U7U2I2U7U8U4U7A6A5O7A7O2U4O4A4A3U3A3A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0I2I2U5U8U9U7U6U6U7U5U2A3U8A7A6A5A4A4O4U3A0A0A0A0A0A0A0A0A7A8A9A3O3U7U6A0A0U7U7U8U7U7U7U7U6U7U7U6U7U3U4U5U3U4U5U4U5U4O4A4A4O4A7O5O4A4A3A2A2I2U2O2A0A0A0A0A0A0A0A0A0A0A0A0A0U4U9U9U8U8U8U4O4O8A8O6A7A7O5U5U5U4A0A0A0A0A0A0I2A3O7A8U8U9U5O7A8A7A7A5A3A0A2U5U6U5U2U6U8U3U5U4A0I7A3U4U4I2I2I2U2I2A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0"}};
+let VOICES = I18N.voices();                                       // what she says in the chosen language: when each line starts, its words, her lips
 const HELLO = 5.2;                                               // second of the "Talk" clip at which she starts speaking
 const TALK = { stop: 1.9, open: 12.1, wait: 16, loop: 8 };   // stop: the dance gives way to "Talk"; the last seconds of the clip repeat
 /* For a visitor she already knows, "Talk" runs from "from" to "leave" and carries on at "enter": the greeting without the introduction */
-const AGAIN = { from: 4.4, leave: 6.55, enter: 6.55 + 4.95 - VOICES.again.lines[1][0] - 0.1 };
+const AGAIN = { from: 4.4, leave: 6.55, get enter() { return 6.55 + 4.95 - VOICES.again.lines[1][0] - 0.1; } };
+/* Her gestures were made for lines that start at these seconds. Where a language needs longer, the clip slows down a little to stay with her words. */
+const CUES = [0.05, 1.65, 4.95];
+const pace = (clip) => { const at = clip - HELLO, l = VOICES.hello.lines; for (let i = 0; i < 2; i++) if (at >= CUES[i] && at < CUES[i + 1]) return (CUES[i + 1] - CUES[i]) / (l[i + 1][0] - l[i][0]); return 1; };
 const ASK = { tap: 1.12, give: 2.3, form: 2.9, wait: 3.2, loop: 8 }, READ = { look: 0.7, up: 3.74 }, BACK = 1.7;
 const MAGIC = { say: 0.3, tap: 2, over: 3.15, burst: 4.3, hold: 5.35, wait: 6.4, loop: 8 };   // she taps the window, it turns to mist over her palm, and the mist to paper
 /* Where a submitted project goes: the company's own Google script, which mails the file to the owner and answers { ok }.
    If this is empty nothing can be sent, and the form says so. ?demo plays the whole scene without sending. */
 const SEND_TO = 'https://script.google.com/macros/s/AKfycbzTeEspLqj4o-16qxSoselhToGZXUDkPU4Z3v60hXjA31ot3xDn2TKg3-tBnq7wjw1zSw/exec';
-const DEMO = new URLSearchParams(location.search).has('demo'), MAX_MB = 10;
+const DEMO = new URLSearchParams(location.search).has('demo'), MAX_MB = 10;   // the limit is also written out in i18n.js
 const stage = (() => {
   const $ = (id) => document.getElementById(id), root = document.documentElement, hero = $('top'), say = $('say'), choices = $('choices');
-  const en = say.querySelector('.en span'), mn = say.querySelector('.mn span'), tap = say.querySelector('.tap');
+  const t = I18N.t, line = say.querySelector('.line span'), tap = say.querySelector('.tap');
   const form = $('sendForm'), file = $('sendFile'), mail = $('sendMail'), note = $('sendNote'), done = $('sendDone'), leave = $('sendBack'), picked = $('sendPicked'), again = $('again'), first = $('sendProject'), who = $('sendName'), test = $('takeTest'), gift = $('gift'), take = $('giftTake');
   // phase: dance or talk. act: what she is doing within talk (null while she waits), at: seconds since that began
-  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null, taken: 0, skipped: -1 };
+  const s = { phase: 'dance', since: 0, clip: 0, act: null, at: 0, words: null, said: null, speech: -1, heard: false, open: false, paper: false, onLight: null, onBack: null, onPaper: null, taken: 0, skipped: -1 };
 
   /* Nothing moves the page while the scene plays; it is released once she stands and waits */
   const lock = (on) => root.classList.toggle('held', on);
@@ -587,7 +612,7 @@ const stage = (() => {
 
   // Her voice. A browser may refuse sound before the first tap; the subtitles and her lips carry on, and that tap brings the voice.
   let ctx = null, source = null; const clips = {};
-  const load = (name) => clips[name] ??= fetch(`voice/${name === 'hello' ? 'yui-hello' : name}.mp3?v=3`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
+  const load = (name) => clips[I18N.lang + name] ??= fetch(`voice/${I18N.lang}/${name}.mp3?v=4`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).catch(() => null);
   const wake = () => {
     try { ctx ??= new AudioContext(); } catch { return; }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
@@ -597,10 +622,10 @@ const stage = (() => {
   const silence = () => { try { source?.stop(); } catch { /* already over */ } source = null; };
   let shown = -1;
   const speak = async (name) => {
-    silence(); s.words = VOICES[name]; s.speech = 0; shown = -1;
-    wake(); if (!ctx) return; const asked = performance.now(), b = await load(name); if (!b || s.words !== VOICES[name] || s.phase !== 'talk') return;
+    silence(); const words = s.words = VOICES[name]; s.said = name; s.speech = 0; shown = -1;
+    wake(); if (!ctx) return; const asked = performance.now(), b = await load(name); if (!b || s.words !== words || s.phase !== 'talk') return;
     await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]).catch(() => {});
-    if (ctx.state !== 'running' || s.words !== VOICES[name]) return;
+    if (ctx.state !== 'running' || s.words !== words) return;
     const from = (performance.now() - asked) / 1000; if (from >= b.duration) return;
     silence(); const mine = source = ctx.createBufferSource(); mine.buffer = b; mine.connect(ctx.destination); mine.start(0, from < 0.12 ? 0 : from);
     mine.onended = () => { if (source === mine) source = null; }; s.heard = true; tap.hidden = true;
@@ -612,13 +637,13 @@ const stage = (() => {
     speak(greeting);                                              // say it again, this time aloud
   }, { passive: true });
 
-  const subtitle = (t) => {
-    let i = -1; s.words.lines.forEach((l, k) => { if (t >= l[0]) i = k; });
+  const subtitle = (sec) => {
+    let i = -1; s.words.lines.forEach((l, k) => { if (sec >= l[0]) i = k; });
     if (i === shown) return; shown = i; const words = s.words;
-    en.className = mn.className = ''; if (i < 0) return;
-    setTimeout(() => { if (shown !== i || s.words !== words) return; en.textContent = words.lines[i][1]; mn.textContent = words.lines[i][2]; en.className = mn.className = 'on'; }, 160);
+    line.className = ''; if (i < 0) return;
+    setTimeout(() => { if (shown !== i || s.words !== words) return; line.textContent = words.lines[i][1]; line.className = 'on'; }, 160);
   };
-  const hush = () => { silence(); s.words = null; s.speech = -1; tap.hidden = true; en.className = mn.className = ''; };
+  const hush = () => { silence(); s.words = null; s.speech = -1; tap.hidden = true; line.className = ''; };
 
   const open = () => { if (s.open) return; s.open = true; met = true; try { localStorage.setItem('met', '1'); } catch { /* same */ } s.free = performance.now() + 500; choices.classList.add('open'); lock(false); };
   const go = () => {
@@ -660,16 +685,16 @@ const stage = (() => {
   });
 
   // Only one option works for now; what is behind the others comes later
-  const notes = [...choices.querySelectorAll('small')].map((n) => [n, n.textContent]);
-  const reset = () => { for (const [n, text] of notes) { n.textContent = text; n.parentNode.classList.remove('soon'); } };
+  const notes = [...choices.querySelectorAll('small')].map((n) => [n, n.dataset.t]), write = (n, key) => { n.dataset.t = key; n.textContent = t(key); };
+  const reset = () => { for (const [n, key] of notes) { write(n, key); n.parentNode.classList.remove('soon'); } };
   choices.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || s.act || !s.open) return;
     reset();
     if (b === first || b === test) {
       choices.querySelector('.chosen')?.classList.remove('chosen'); b.classList.add('chosen'); if (b === first) { act('ask'); return; }
-      s.taken = 0; s.paper = false; s.onPaper?.(['Төсөл бичигчийн', 'даалгавар'], 'Ridgeframe Systems ХХК'); act('magic'); return;
+      s.taken = 0; s.paper = false; s.onPaper?.([t('sheet1'), t('sheet2')], t('company').slice(7)); act('magic'); return;
     }
-    b.classList.add('soon'); b.querySelector('small').textContent = 'Удахгүй нээгдэнэ';
+    b.classList.add('soon'); write(b.querySelector('small'), 'soon');
   });
 
   /* ---- Sending a project: she taps the window, holds out her palms, takes the file, reads it, answers ---- */
@@ -694,13 +719,13 @@ const stage = (() => {
     form.style.left = p[0] + 'px'; form.style.top = Math.min(h - form.offsetHeight - 120, Math.max(110, p[1] - form.offsetHeight - 6)) + 'px';
   };
   const ready = () => SEND_TO || DEMO;
-  const tell = (text, bad = false) => { note.textContent = text; note.classList.toggle('bad', bad); };
-  const greet = () => tell(DEMO ? 'Туршилт: файл хаашаа ч илгээгдэхгүй.' : ready() ? `PDF, Word, Excel, PowerPoint, ZIP. ${MAX_MB} MB хүртэл.` : 'Файл илгээх хэсэг удахгүй нээгдэнэ.');
+  const tell = (key, bad = false) => { write(note, key); note.classList.toggle('bad', bad); };
+  const greet = () => tell(DEMO ? 'demo' : ready() ? 'kinds' : 'closed');
   const accept = (f) => {
-    if (!f) { picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); return false; }
-    if (!/\.(pdf|docx?|xlsx?|pptx?|txt|zip|jpe?g|png)$/i.test(f.name) || !f.size) { file.value = ''; picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); tell('PDF, Word, Excel, PowerPoint, ZIP, зураг эсвэл текст файл сонгоно уу.', true); return false; }
-    if (f.size > MAX_MB * 1048576) { file.value = ''; picked.textContent = 'Файлаа сонгох'; form.classList.remove('has'); tell(`Файл ${MAX_MB} MB-аас том байна. Жижигрүүлээд дахин сонгоно уу.`, true); return false; }
-    picked.textContent = f.name; form.classList.add('has'); greet(); return true;
+    if (!f) { write(picked, 'pick'); form.classList.remove('has'); return false; }
+    if (!/\.(pdf|docx?|xlsx?|pptx?|txt|zip|jpe?g|png)$/i.test(f.name) || !f.size) { file.value = ''; write(picked, 'pick'); form.classList.remove('has'); tell('eKind', true); return false; }
+    if (f.size > MAX_MB * 1048576) { file.value = ''; write(picked, 'pick'); form.classList.remove('has'); tell('eBig', true); return false; }
+    delete picked.dataset.t; picked.textContent = f.name; form.classList.add('has'); greet(); return true;
   };
   file.addEventListener('change', () => accept(file.files[0]));
   form.addEventListener('dragover', (e) => e.preventDefault());
@@ -711,11 +736,11 @@ const stage = (() => {
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (sending || s.act !== 'ask' || !ready()) return;
     const f = file.files[0];
-    if (!f) { tell('Эхлээд файлаа сонгоно уу.', true); file.focus(); return; }
+    if (!f) { tell('eFile', true); file.focus(); return; }
     if (!accept(f)) return;
-    if (!who.value.trim()) { tell('Нэрээ бичнэ үү.', true); who.focus(); return; }
-    if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { tell('Хариу авах мэйл хаягаа зөв бичнэ үү.', true); mail.focus(); return; }
-    sending = done.disabled = true; tell('Илгээж байна, түр хүлээнэ үү…');
+    if (!who.value.trim()) { tell('eName', true); who.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(mail.value.trim())) { tell('eMail', true); mail.focus(); return; }
+    sending = done.disabled = true; tell('sending');
     try {
       if (!DEMO) {
         const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = no; r.readAsDataURL(f); });
@@ -728,7 +753,7 @@ const stage = (() => {
       }
       if (s.act !== 'ask') return;
       s.onPaper?.([f.name], `${who.value.trim()}, ${mail.value.trim()}`); form.classList.remove('open'); document.activeElement?.blur(); act('read');
-    } catch { tell('Илгээж чадсангүй. Интернэтээ шалгаад дахин дарна уу.', true); }
+    } catch { tell('eSend', true); }
     finally { sending = false; done.disabled = !ready(); }
   });
   const home = () => { form.classList.remove('open'); gift.classList.remove('open'); again.classList.remove('open'); s.paper = false; hush(); act('back'); };
@@ -764,6 +789,13 @@ const stage = (() => {
     }
   };
 
+  /* Another language: the page is already rewritten; she says her latest words again in it, or finishes the scene in it */
+  addEventListener('language', () => {
+    VOICES = I18N.voices(); if (s.phase !== 'talk' || !s.words) return;
+    const over = s.speech > s.words.long; if (s.act && over) { s.words = VOICES[s.said]; s.speech = Math.max(s.speech, s.words.long); shown = -1; silence(); return; }
+    speak(!s.act && s.open && s.said !== 'next' ? 'meet' : s.said);        // introduced once more, in the new voice
+  });
+
   // Mouth shape 30 times a second, prepared from the recording: a letter for the vowel, a digit for how open
   const mouth = { A: 0, I: 0, U: 0, O: 0 };
   s.mouth = mouth;
@@ -771,7 +803,7 @@ const stage = (() => {
     s.since += dt;
     if (s.phase === 'talk') {
       if (reduce) s.clip = Math.max(s.clip + dt, HELLO);
-      else if (s.since > TALK.stop) s.clip += dt;
+      else if (s.since > TALK.stop) s.clip += greeting === 'hello' ? dt * pace(s.clip) : dt;
       if (s.skipped >= 0) s.skipped += dt; else if (greeting === 'again' && s.clip >= AGAIN.leave) { s.skipped = 0; s.clip += AGAIN.enter - AGAIN.leave; }
       if (!s.did0 && s.clip >= HELLO) { s.did0 = true; speak(greeting); setTimeout(() => { if (s.phase === 'talk' && !s.act && !s.heard) tap.hidden = false; }, 900); }
       if (s.speech >= 0) { s.speech += dt; subtitle(s.speech); }
@@ -823,7 +855,7 @@ function initDust() {
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
       for (let n; (n = walk.nextNode());) {
         const style = getComputedStyle(n.parentNode); g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; g.fillStyle = style.color;
-        for (const m of n.data.matchAll(/\S+/g)) {
+        for (const m of n.data.matchAll(/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]|[^\s\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]+/g)) {   // Chinese and Japanese lines break between any two letters
           range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length); const r = range.getBoundingClientRect(), k = g.measureText(m[0]);
           if (r.width) g.fillText(m[0], r.left - box.left, r.top - box.top + r.height * k.fontBoundingBoxAscent / (k.fontBoundingBoxAscent + k.fontBoundingBoxDescent), r.width);
         }
