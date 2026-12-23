@@ -315,7 +315,7 @@
   .leaf button { min-height: 46px; padding: 0 1.3rem; font: 600 1rem var(--body); color: #06222c; background: #8deeff; border: 0; border-radius: 10px; cursor: pointer; }
   .about:not(.open), .cinema:not(.open) { pointer-events: none; }
   .reel li { perspective: 900px; }
-  html[lang="de"] :is(.choices, .aims, .films, .hero h1, .work) { hyphens: auto; }
+  html:is([lang="de"], [lang="fr"]) :is(.choices, .aims, .films, .hero h1, .work) { hyphens: auto; }
   .touch { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.9); box-shadow: 0 0 18px rgba(160, 230, 255, 0.9), inset 0 0 14px rgba(160, 230, 255, 0.6); opacity: 0; }
   .wisp { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 130, 210, 0.6) 14%, rgba(110, 200, 255, 0.28) 36%, transparent 66%); mix-blend-mode: screen; }
   .cinema { position: absolute; z-index: 8; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.8rem; visibility: hidden; background: rgba(6, 3, 18, 0); transition: background 0.45s, visibility 0.45s; } .cinema.open { visibility: visible; background: rgba(6, 3, 18, 0.72); }
@@ -405,6 +405,7 @@
         <li><button type="button" data-lang="zh" lang="zh-Hans">中文</button></li>
         <li><button type="button" data-lang="ja" lang="ja">日本語</button></li>
         <li><button type="button" data-lang="de" lang="de">Deutsch</button></li>
+        <li><button type="button" data-lang="fr" lang="fr">Français</button></li>
       </ul>
     </div>
   </nav>
@@ -526,7 +527,7 @@
   <p class="credit"><span data-t="cChar">Yui дүр: Ridgeframe Systems. Дуу:</span> wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). <span data-t="cVoice">Yui-ийн хоолой:</span> <a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>. <span data-t="cMove">Бүжгийн хөдөлгөөн:</span> <a href="https://www.mixamo.com" rel="noopener">Mixamo</a>.</p>
 </div></footer>
 
-<script src="i18n.js?v=4"></script>
+<script src="i18n.js?v=5"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
